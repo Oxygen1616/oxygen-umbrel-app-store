@@ -1,0 +1,46 @@
+manifestVersion: 1
+id: oxygen-flowkit
+name: FlowKit
+tagline: AI video creation & Google Flow automation studio with dashboard and extension bridge
+icon: https://raw.githubusercontent.com/crisng95/flowkit/main/dashboard/public/favicon.svg
+category: AI
+version: "1.3.1-1"
+port: 8801
+description: >-
+  FlowKit is an open-source studio and automation server for creating multi-scene AI video content via Google Flow (`flow.google.com`). It includes a React web dashboard, FastAPI backend with SQLite persistence, FFmpeg video assembly, and a Chrome extension WebSocket bridge (`ws://<umbrel-ip>:9222`).
+
+
+  FEATURES
+
+
+  • Multi-Scene Video Pipeline: Manage projects, characters, scenes, generation requests, and reviews from the web dashboard.
+
+  • Google Flow Bridge: Connects to the FlowKit Chrome MV3 extension on port 9222 to run Flow image & video generations.
+
+  • Media & Audio Tools: Built-in FFmpeg support for video concatenation, trimming, music, and TTS workflows.
+
+  • AI Agent Skills: Ships with 36 agent skill recipes (`skills/fk-*.md`) and configurable review providers.
+
+
+  HOW TO CONFIGURE
+
+
+  1. Open FlowKit from your Umbrel app drawer (first launch installs Python/FFmpeg dependencies and builds the web dashboard).
+
+  2. Load the `extension/` folder from https://github.com/crisng95/flowkit in Chrome (`chrome://extensions` -> Developer mode -> Load unpacked) and connect it to your Umbrel's WebSocket port `9222` while signed into `flow.google.com`.
+developer: crisng95
+website: https://github.com/crisng95/flowkit
+submitter: Oxygen1616
+submission: https://github.com/Oxygen1616/oxygen-umbrel-app-store
+repo: https://github.com/crisng95/flowkit
+support: https://github.com/crisng95/flowkit/issues
+gallery:
+  - https://raw.githubusercontent.com/crisng95/flowkit/main/docs/images/thumbnail_f15e_rescue_play.jpg
+  - https://raw.githubusercontent.com/crisng95/flowkit/main/docs/images/scene_nk_doctor_interview1.jpg
+  - https://raw.githubusercontent.com/crisng95/flowkit/main/docs/images/scene_nk_defector_seoul.jpg
+releaseNotes: >-
+  v1.3.1-1: Initial release of FlowKit for Umbrel OS with FastAPI backend, built React dashboard, FFmpeg, and LAN/WebSocket support.
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""

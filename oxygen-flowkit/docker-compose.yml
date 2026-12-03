@@ -1,0 +1,116 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: oxygen-flowkit_server_1
+      APP_PORT: 8100
+      PROXY_AUTH_ADD: "false"
+
+  server:
+    image: python:3.12-slim-bookworm
+    restart: unless-stopped
+    init: true
+    ports:
+      - "9222:9222"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - API_HOST=0.0.0.0
+      - API_PORT=8100
+      - WS_HOST=0.0.0.0
+      - WS_PORT=9222
+      - FLOWKIT_ALLOW_LAN=true
+      - FLOW_AGENT_DIR=/data/app
+      - PYTHONPATH=/data/app
+    volumes:
+      - ${APP_DATA_DIR}/data:/data
+    working_dir: /data
+    command:
+      - /bin/bash
+      - -ec
+      - |
+        cd /data
+
+        if [ ! -f /data/app/agent/main.py ] || [ ! -f /data/venv/bin/uvicorn ] || [ ! -f /data/app/dashboard/dist/index.html ]; then
+          echo "Installing system dependencies (git, ffmpeg, nodejs, npm)..."
+          apt-get update && apt-get install -y --no-install-recommends git curl ca-certificates ffmpeg nodejs npm && rm -rf /var/lib/apt/lists/*
+
+          if [ ! -f /data/app/agent/main.py ]; then
+            rm -rf /data/app
+            echo "Cloning crisng95/flowkit..."
+            git clone --depth 1 https://github.com/crisng95/flowkit.git /data/app
+          fi
+
+          if [ ! -f /data/app/dashboard/dist/index.html ]; then
+            echo "Building FlowKit dashboard..."
+            cd /data/app/dashboard
+            npm ci
+            npm run build || npx vite build
+          fi
+
+          if [ ! -f /data/venv/bin/uvicorn ]; then
+            echo "Installing FlowKit Python dependencies..."
+            python3 -m venv /data/venv
+            /data/venv/bin/pip install --no-cache-dir -r /data/app/requirements.txt
+          fi
+        fi
+
+        cd /data/app
+
+        # Ensure ffmpeg is present after container recreation
+        if ! command -v ffmpeg >/dev/null 2>&1; then
+          apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
+        fi
+
+        # Allow LAN hosts and same-origin requests (e.g. umbrel.local:8801, 192.168.x.x:8801) when FLOWKIT_ALLOW_LAN=true
+        /data/venv/bin/python - <<'PY'
+        from pathlib import Path
+        p = Path('/data/app/agent/main.py')
+        if p.exists():
+            src = p.read_text(encoding='utf-8')
+            if 'FLOWKIT_ALLOW_LAN' not in src:
+                old_host = '    if host and host.lower() not in _ALLOWED_HOSTS:'
+                new_host = '    import os\n    allow_lan = os.environ.get("FLOWKIT_ALLOW_LAN", "").lower() == "true"\n    if not allow_lan and host and host.lower() not in _ALLOWED_HOSTS:'
+                old_origin = '        allowed = bool(_LOCAL_ORIGIN.fullmatch(origin))'
+                new_origin = '        allowed = bool(_LOCAL_ORIGIN.fullmatch(origin)) or (allow_lan and bool(host) and _host_name(origin.split("://", 1)[-1]).lower() == host.lower())'
+                old_ws = '    if origin and not _LOCAL_ORIGIN.fullmatch(origin):'
+                new_ws = '    import os\n    ws_host = _host_name(websocket.headers.get("host") or "")\n    allow_lan = os.environ.get("FLOWKIT_ALLOW_LAN", "").lower() == "true"\n    if origin and not _LOCAL_ORIGIN.fullmatch(origin) and not (allow_lan and ws_host and _host_name(origin.split("://", 1)[-1]).lower() == ws_host.lower()):'
+                src = src.replace(old_host, new_host, 1).replace(old_origin, new_origin, 1).replace(old_ws, new_ws, 1)
+                p.write_text(src, encoding='utf-8')
+        PY
+
+        # Inject crypto.randomUUID polyfill for non-HTTPS LAN access
+        /data/venv/bin/python - <<'PY'
+        from pathlib import Path
+        polyfill = '<script>if(typeof crypto!=="undefined"&&typeof crypto.randomUUID!=="function"){crypto.randomUUID=function(){var b=new Uint8Array(16);crypto.getRandomValues(b);b[6]=(b[6]&0x0f)|0x40;b[8]=(b[8]&0x3f)|0x80;var h=Array.from(b,function(x){return x.toString(16).padStart(2,"0")}).join("");return h.slice(0,8)+"-"+h.slice(8,12)+"-"+h.slice(12,16)+"-"+h.slice(16,20)+"-"+h.slice(20)};}</script>'
+        for rel in ('/data/app/dashboard/dist/index.html', '/data/app/dashboard/index.html'):
+            p = Path(rel)
+            if p.exists():
+                html = p.read_text(encoding='utf-8')
+                if 'crypto.randomUUID=function' not in html and '<head>' in html:
+                    p.write_text(html.replace('<head>', '<head>' + polyfill, 1), encoding='utf-8')
+        PY
+
+        # Write SPA + API combined entrypoint wrapper
+        cat <<'PY' > /data/app/serve_umbrel.py
+        from pathlib import Path
+        from fastapi.responses import FileResponse
+        from fastapi.staticfiles import StaticFiles
+        from agent.main import app
+
+        dist = Path("/data/app/dashboard/dist")
+        assets = dist / "assets"
+        if assets.is_dir():
+            app.mount("/assets", StaticFiles(directory=str(assets)), name="assets")
+
+        @app.get("/{full_path:path}")
+        async def spa_fallback(full_path: str):
+            candidate = (dist / full_path).resolve()
+            if full_path and candidate.is_file() and str(candidate).startswith(str(dist.resolve())):
+                return FileResponse(str(candidate))
+            return FileResponse(str(dist / "index.html"))
+        PY
+
+        echo "Starting FlowKit server on 0.0.0.0:8100 (WS extension bridge on 0.0.0.0:9222)..."
+        exec /data/venv/bin/python -m uvicorn serve_umbrel:app --host 0.0.0.0 --port 8100
