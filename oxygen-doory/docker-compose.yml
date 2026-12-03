@@ -1,0 +1,151 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: oxygen-doory_web_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "false"
+
+  permissions:
+    image: alpine:latest
+    user: "0:0"
+    restart: "no"
+    command:
+      - sh
+      - -c
+      - |
+        mkdir -p /data/pgdata /data/media /data/exports
+        chown -R 10001:10001 /data/media /data/exports
+        chmod 755 /data /data/media /data/exports
+    volumes:
+      - ${APP_DATA_DIR}/data:/data
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    depends_on:
+      permissions:
+        condition: service_completed_successfully
+    environment:
+      POSTGRES_DB: doory
+      POSTGRES_USER: doory
+      POSTGRES_PASSWORD: ${APP_SEED}
+    volumes:
+      - ${APP_DATA_DIR}/data/pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U doory -d doory"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+      start_period: 10s
+
+  api:
+    image: ghcr.io/shaongitbd/doory-backend:0.3.1
+    restart: unless-stopped
+    init: true
+    shm_size: "512m"
+    depends_on:
+      permissions:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      DJANGO_SETTINGS_MODULE: doory.settings.prod
+      DJANGO_SECRET_KEY: ${APP_SEED}
+      DJANGO_ALLOWED_HOSTS: "*"
+      SITE_URL: http://${DEVICE_DOMAIN_NAME:-umbrel.local}:8800
+      CSRF_TRUSTED_ORIGINS: http://${DEVICE_DOMAIN_NAME:-umbrel.local}:8800,http://umbrel.local:8800,http://localhost:8800,http://127.0.0.1:8800
+      SECURE_SSL_REDIRECT: "false"
+      SECURE_COOKIES: "false"
+      DATABASE_URL: postgres://doory:${APP_SEED}@db:5432/doory
+      CACHE_URL: dbcache://doory_cache
+      MEDIA_ROOT: /app/media
+      EXPORT_STORAGE_ROOT: /app/exports
+      EXPORT_RENDER_PAGE_URL: http://doory-web:8080/render.html
+      DOORY_SYNC_FONTS: "true"
+      DOORY_SYNC_ELEMENTS: "true"
+      DOORY_SEED_TEMPLATES: "true"
+      DOORY_SYNC_AUDIO: "true"
+    volumes:
+      - ${APP_DATA_DIR}/data/media:/app/media
+      - ${APP_DATA_DIR}/data/exports:/app/exports
+    networks:
+      default:
+        aliases: [doory-api]
+    healthcheck:
+      test: ["CMD", "python", "/app/healthcheck.py"]
+      interval: 15s
+      timeout: 5s
+      start_period: 120s
+      retries: 5
+
+  realtime:
+    image: ghcr.io/shaongitbd/doory-backend:0.3.1
+    restart: unless-stopped
+    init: true
+    mem_limit: 2g
+    depends_on:
+      api:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      DJANGO_SETTINGS_MODULE: doory.settings.prod
+      DJANGO_SECRET_KEY: ${APP_SEED}
+      DJANGO_ALLOWED_HOSTS: "*"
+      SITE_URL: http://${DEVICE_DOMAIN_NAME:-umbrel.local}:8800
+      CSRF_TRUSTED_ORIGINS: http://${DEVICE_DOMAIN_NAME:-umbrel.local}:8800,http://umbrel.local:8800,http://localhost:8800,http://127.0.0.1:8800
+      SECURE_SSL_REDIRECT: "false"
+      SECURE_COOKIES: "false"
+      DATABASE_URL: postgres://doory:${APP_SEED}@db:5432/doory
+      CACHE_URL: dbcache://doory_cache
+      MEDIA_ROOT: /app/media
+      HEALTH_PORT: "8001"
+    volumes:
+      - ${APP_DATA_DIR}/data/media:/app/media
+    networks:
+      default:
+        aliases: [doory-realtime]
+    command:
+      - uvicorn
+      - doory.asgi:application
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8001"
+      - --workers
+      - "1"
+      - --ws
+      - auto
+      - --ws-max-size
+      - "2097152"
+      - --lifespan
+      - "off"
+      - --no-server-header
+      - --timeout-graceful-shutdown
+      - "20"
+    healthcheck:
+      test: ["CMD", "python", "/app/healthcheck.py"]
+      interval: 15s
+      timeout: 5s
+      start_period: 60s
+      retries: 5
+
+  web:
+    image: ghcr.io/shaongitbd/doory-frontend:0.3.1
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      api:
+        condition: service_healthy
+      realtime:
+        condition: service_healthy
+    volumes:
+      - ${APP_DATA_DIR}/data/media:/srv/media:ro
+    networks:
+      default:
+        aliases: [doory-web]

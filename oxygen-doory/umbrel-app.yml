@@ -1,0 +1,51 @@
+manifestVersion: 1
+id: oxygen-doory
+name: Doory
+tagline: Open-source Canva alternative — browser-based graphic, presentation, and video editor
+icon: https://raw.githubusercontent.com/Oxygen1616/oxygen-umbrel-app-store/master/oxygen-doory/logo.png
+category: Creativity
+version: "0.3.1"
+port: 8800
+description: >-
+  Doory is an open-source graphic design, presentation, and motion editor that runs right in your browser. Start from a starter template or a blank canvas, edit every layer, animate elements, and export to PNG, JPG, SVG, PDF (with print bleed and crop marks), MP4, WebM, or GIF.
+
+
+  Guest designs work immediately in your browser without an account, and creating an account on your Umbrel lets you save designs to your server, share view/comment/edit links, use brand kits, and collaborate in real time.
+
+
+  FEATURES
+
+
+  • Text & Typography: Headings, curved text, effects, font pairings, and a built-in open-licensed font catalog.
+
+  • Elements & Photos: Shapes, lines, ~27,500 icons/emoji/illustrations, QR codes, cropping, filters, and in-browser background removal.
+
+  • Motion & Sound: 27 enter/exit animations, 12 emphasis animations, 16 page transitions, music loops, sound effects, and voiceover recording.
+
+  • Present & Collaborate: Presenter mode with notes and timer, plus real-time co-editing, pinned comments, and version history.
+
+  • Multi-Format Export: Export PNG, JPG, SVG, print-ready PDF, MP4, WebM, and GIF.
+
+
+  HOW TO CONFIGURE
+
+
+  1. Open Doory from your Umbrel app drawer (first launch runs database migrations and seeds starter templates, fonts, elements, and audio).
+
+  2. Start designing immediately as a guest, or register an account to save designs and collaborate on your Umbrel server.
+developer: shaongitbd
+website: https://github.com/Oxygen1616/doory
+submitter: Oxygen1616
+submission: https://github.com/Oxygen1616/oxygen-umbrel-app-store
+repo: https://github.com/Oxygen1616/doory
+support: https://github.com/Oxygen1616/doory/issues
+gallery:
+  - https://raw.githubusercontent.com/Oxygen1616/doory/main/.github/readme/editor.webp
+  - https://raw.githubusercontent.com/Oxygen1616/doory/main/.github/readme/feature-animate.webp
+  - https://raw.githubusercontent.com/Oxygen1616/doory/main/.github/readme/templates.webp
+releaseNotes: >-
+  v0.3.1: Initial release of Doory for Umbrel OS with PostgreSQL, real-time co-editing, and automatic starter templates, fonts, elements, and audio seeding.
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
