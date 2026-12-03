@@ -4,7 +4,7 @@ name: FlowKit
 tagline: AI video creation & Google Flow automation studio with dashboard and extension bridge
 icon: https://raw.githubusercontent.com/crisng95/flowkit/main/dashboard/public/favicon.svg
 category: AI
-version: "1.3.1-2"
+version: "1.3.1-3"
 port: 8801
 description: >-
   FlowKit is an open-source studio and automation server for creating multi-scene AI video content via Google Flow (`flow.google.com`). It includes a React web dashboard, FastAPI backend with SQLite persistence, FFmpeg video assembly, and a Chrome extension WebSocket bridge (`ws://<umbrel-ip>:9222`).
