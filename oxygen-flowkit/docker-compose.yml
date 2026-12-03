@@ -33,8 +33,19 @@ services:
         cd /data
 
         if [ ! -f /data/app/agent/main.py ] || [ ! -f /data/venv/bin/uvicorn ] || [ ! -f /data/app/dashboard/dist/index.html ]; then
-          echo "Installing system dependencies (git, ffmpeg, nodejs, npm)..."
-          apt-get update && apt-get install -y --no-install-recommends git curl ca-certificates ffmpeg nodejs npm && rm -rf /var/lib/apt/lists/*
+          echo "Installing system dependencies (git, curl, xz-utils, ffmpeg)..."
+          apt-get update && apt-get install -y --no-install-recommends git curl ca-certificates xz-utils ffmpeg && rm -rf /var/lib/apt/lists/*
+
+          if ! command -v node >/dev/null 2>&1 || [ "$(node -v | sed 's/v//' | cut -d. -f1)" -lt 20 ]; then
+            echo "Installing Node.js 22..."
+            ARCH=$(dpkg --print-architecture)
+            case "$ARCH" in
+              amd64) NODE_ARCH="x64" ;;
+              arm64) NODE_ARCH="arm64" ;;
+              *) NODE_ARCH="x64" ;;
+            esac
+            curl -fsSL "https://nodejs.org/dist/v22.14.0/node-v22.14.0-linux-${NODE_ARCH}.tar.xz" | tar -xJ -C /usr/local --strip-components=1
+          fi
 
           if [ ! -f /data/app/agent/main.py ]; then
             rm -rf /data/app
@@ -45,8 +56,8 @@ services:
           if [ ! -f /data/app/dashboard/dist/index.html ]; then
             echo "Building FlowKit dashboard..."
             cd /data/app/dashboard
-            npm ci
-            npm run build || npx vite build
+            npm install --no-audit --no-fund
+            npx vite build
           fi
 
           if [ ! -f /data/venv/bin/uvicorn ]; then
