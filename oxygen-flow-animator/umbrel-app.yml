@@ -4,7 +4,7 @@ name: Flow Animator
 tagline: Whiteboard explainer videos powered by Flow MCP, OmniRoute, FreeLLMAPI, Kokoro & Gemini
 icon: https://raw.githubusercontent.com/Oxygen1616/oxygen-umbrel-app-store/master/oxygen-flow-animator/logo.png
 category: AI
-version: "1.0.0"
+version: "1.0.1"
 port: 8004
 description: >-
   Flow Animator turns any concept or prompt into a complete, narrated hand-drawn whiteboard explainer video using your own local and self-hosted AI stack on umbrelOS.
