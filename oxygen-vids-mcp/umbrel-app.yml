@@ -1,0 +1,34 @@
+manifestVersion: 1
+id: oxygen-vids-mcp
+name: Vids MCP
+tagline: AI Video Automation MCP Server for Google Vids
+icon: https://raw.githubusercontent.com/Oxygen1616/oxygen-umbrel-app-store/master/oxygen-vids-mcp/logo.png
+category: AI
+version: "0.1.0"
+port: 8790
+description: >-
+  Vids MCP is a Model Context Protocol (MCP) server that lets Claude, Hermes Agent, Murmur, OpenClaw, and other AI assistants drive Google Vids (https://docs.google.com/videos/) in your Umbrel Brave browser: AI video clips, talking avatars, voiceovers, music, layer positioning, and MP4/GIF export.
+
+
+  🚀 PREREQUISITES & FIRST-TIME SETUP
+
+  1. Ensure Brave (oxygen-brave) is running on your Umbrel and signed into your Google account.
+
+  2. Open https://docs.google.com/videos/ in Brave so Google Vids is accessible.
+
+  3. Connect your MCP client to http://<umbrel-ip>:8790/mcp with header "Authorization: Bearer <VIDS_MCP_TOKEN>" (using your app password or VIDS_MCP_TOKEN env var).
+developer: GTAI-1
+website: https://github.com/Oxygen1616/vids-mcp
+submitter: Oxygen1616
+submission: https://github.com/Oxygen1616/oxygen-umbrel-app-store
+repo: https://github.com/Oxygen1616/vids-mcp
+support: https://github.com/Oxygen1616/vids-mcp/issues
+gallery:
+  - https://raw.githubusercontent.com/Oxygen1616/oxygen-umbrel-app-store/master/oxygen-vids-mcp/logo.png
+releaseNotes: >-
+  v0.1.0: Initial umbrelOS release with remote Brave CDP support (VIDS_MCP_CDP_URL) and Streamable HTTP /mcp server.
+dependencies:
+  - oxygen-brave
+path: "/"
+defaultUsername: ""
+defaultPassword: ""

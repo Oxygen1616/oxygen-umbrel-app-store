@@ -1,0 +1,52 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: oxygen-vids-mcp_server_1
+      APP_PORT: 8790
+      PROXY_AUTH_ADD: "false"
+
+  permissions:
+    image: alpine:latest
+    user: "0:0"
+    restart: "no"
+    command:
+      - sh
+      - -c
+      - |
+        mkdir -p /data/.vids-mcp/shots
+        chmod -R u+rwX,go+rX /data
+    volumes:
+      - ${APP_DATA_DIR}/data:/data
+
+  server:
+    image: ghcr.io/oxygen1616/vids-mcp:latest
+    restart: on-failure
+    depends_on:
+      permissions:
+        condition: service_completed_successfully
+    environment:
+      - NODE_ENV=production
+      - VIDS_MCP_PORT=8790
+      - VIDS_MCP_BIND=0.0.0.0
+      - VIDS_MCP_HOME=/data/.vids-mcp
+      - VIDS_MCP_ALLOW_HOSTS=*
+      - VIDS_MCP_TOKEN=${APP_PASSWORD}
+    command:
+      - sh
+      - -c
+      - |
+        for i in $$(seq 1 60); do
+          BRAVE_IP=$$(getent hosts oxygen-brave_web_1 | awk '{print $$1}')
+          [ -n "$$BRAVE_IP" ] && break
+          sleep 2
+        done
+        if [ -z "$$BRAVE_IP" ]; then echo "vids-mcp: could not resolve oxygen-brave_web_1" >&2; exit 1; fi
+        export VIDS_MCP_CDP_URL="http://$${BRAVE_IP}:9223"
+        echo "vids-mcp: using Brave DevTools at $$VIDS_MCP_CDP_URL"
+        exec node dist/index.js
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ${APP_DATA_DIR}/data:/data
