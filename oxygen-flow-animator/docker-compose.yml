@@ -1,0 +1,44 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: oxygen-flow-animator_server_1
+      APP_PORT: 8000
+      PROXY_AUTH_ADD: "false"
+
+  permissions:
+    image: alpine:latest
+    user: "0:0"
+    restart: "no"
+    command:
+      - sh
+      - -c
+      - |
+        mkdir -p /outputs
+        chmod -R 777 /outputs
+    volumes:
+      - ${APP_DATA_DIR}/outputs:/outputs
+
+  server:
+    image: ghcr.io/oxygen1616/flow-animator:latest
+    restart: unless-stopped
+    depends_on:
+      permissions:
+        condition: service_completed_successfully
+    environment:
+      - PYTHONUNBUFFERED=1
+      - ANIMATOR_OUTPUT_DIR=/app/outputs
+      - FLOW_MCP_URL=${FLOW_MCP_URL:-http://host.docker.internal:8787}
+      - FLOW_MCP_TOKEN=${FLOW_MCP_TOKEN:-f94ec71e6e30d80af5dbfcac939e394f23e4fd796fe02107035431c7a90f5e2b}
+      - OMNIROUTE_URL=${OMNIROUTE_URL:-http://host.docker.internal:20128/v1}
+      - FREELLMAPI_URL=${FREELLMAPI_URL:-http://host.docker.internal:3001/v1}
+      - FREELLMAPI_API_KEY=${FREELLMAPI_API_KEY:-}
+      - KOKORO_URL=${KOKORO_URL:-http://host.docker.internal:8877}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-3.8-flash}
+      - API_ALLOWED_ORIGINS=${API_ALLOWED_ORIGINS:-*}
+    volumes:
+      - ${APP_DATA_DIR}/outputs:/app/outputs
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
