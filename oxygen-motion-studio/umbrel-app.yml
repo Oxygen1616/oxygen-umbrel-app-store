@@ -1,0 +1,31 @@
+manifestVersion: 1
+id: oxygen-motion-studio
+name: Motion Studio
+tagline: Animated explainers with a local render queue and n8n API
+icon: https://raw.githubusercontent.com/Oxygen1616/oxygen-umbrel-app-store/master/oxygen-motion-studio/icon.png
+category: AI
+version: "0.2.0"
+port: 8010
+description: >-
+  Build black-and-white animated explainers from editable storyboards.
+  Includes whiteboard stroke drawing, progressive diagrams, kinetic text,
+  optional OpenAI-compatible AI planning and Kokoro narration, audio-paced
+  animation, and downloadable 720p MP4s. Automate jobs through n8n.
+  Uses anything2explainer components via Remotion with an optional dark theme,
+  captions and progress bar. Upstream commercial use requires author permission.
+  The published container supports x86-64 Umbrel hosts. AI planning and Kokoro
+  narration require configured provider endpoints; built-in silent examples work
+  without providers.
+developer: Oxygen1616
+website: https://github.com/Oxygen1616/oxygen-umbrel-app-store
+submitter: Oxygen1616
+submission: https://github.com/Oxygen1616/oxygen-umbrel-app-store
+repo: https://github.com/Oxygen1616/oxygen-umbrel-app-store
+support: https://github.com/Oxygen1616/oxygen-umbrel-app-store/issues
+gallery:
+  - https://raw.githubusercontent.com/Oxygen1616/oxygen-umbrel-app-store/master/oxygen-motion-studio/preview.png
+releaseNotes: Remotion worker with anything2explainer components, a dark reference theme with orange accents, 1080p output, optional narration and captions, persistent jobs, and an n8n example.
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""

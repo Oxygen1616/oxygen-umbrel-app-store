@@ -1,0 +1,291 @@
+{
+  "name": "Motion Studio - Render Example",
+  "nodes": [
+    {
+      "id": "21785b3c-08e7-4f58-91e7-3ab07538c424",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "parameters": {},
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1
+    },
+    {
+      "id": "cbf6086e-3f56-4d84-b992-52f6561203e7",
+      "name": "Configuration",
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "jsCode": "return [{json:{base_url:'http://oxygen-motion-studio_server_1:8010',token:'',mode:'diagram',engine:'anything2explainer',theme:'reference',resolution:'1080p',fps:30,narrate:false,captions:false}}];"
+      },
+      "position": [
+        220,
+        0
+      ],
+      "typeVersion": 2
+    },
+    {
+      "id": "419ee9db-0047-4e56-8cbf-8fada9df47f1",
+      "name": "Load Examples",
+      "type": "n8n-nodes-base.httpRequest",
+      "parameters": {
+        "url": "={{ $('Configuration').first().json.base_url + '/api/presets' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $('Configuration').first().json.token }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "position": [
+        440,
+        0
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "id": "16e5104e-cc32-41a9-ae99-c1f168553a05",
+      "name": "Submit Render",
+      "type": "n8n-nodes-base.httpRequest",
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuration').first().json.base_url + '/api/jobs' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $('Configuration').first().json.token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({ ...$json[$('Configuration').first().json.mode], ...$('Configuration').first().json }) }}",
+        "options": {}
+      },
+      "position": [
+        660,
+        0
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "id": "5964855f-30f3-49a7-a037-5cdd66d0a2e9",
+      "name": "Wait for Render",
+      "type": "n8n-nodes-base.wait",
+      "parameters": {
+        "amount": 5
+      },
+      "position": [
+        880,
+        0
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "id": "abab242e-92cb-4772-b4bf-8455842e1145",
+      "name": "Poll Render",
+      "type": "n8n-nodes-base.httpRequest",
+      "parameters": {
+        "url": "={{ $('Configuration').first().json.base_url + '/api/jobs/' + $('Submit Render').first().json.id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $('Configuration').first().json.token }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "position": [
+        1100,
+        0
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "id": "0cb63d9e-7975-496e-b33f-d53d488474f5",
+      "name": "Check Result",
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "jsCode": "const j=$input.first().json; if(j.status==='failed')throw new Error(j.error||'Motion Studio render failed');if($runIndex>720)throw new Error('Render exceeded one hour');return [{json:j}];"
+      },
+      "position": [
+        1320,
+        0
+      ],
+      "typeVersion": 2
+    },
+    {
+      "id": "037feee1-cd11-4db3-a121-eb8d6c8bc60c",
+      "name": "Video Ready?",
+      "type": "n8n-nodes-base.if",
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9b091012-dc04-4c4a-9ceb-dd8682811344",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "done",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        1540,
+        0
+      ],
+      "typeVersion": 2.2
+    },
+    {
+      "id": "c6ab558b-9509-422d-9ad4-f8db8027eca6",
+      "name": "Download MP4",
+      "type": "n8n-nodes-base.httpRequest",
+      "parameters": {
+        "url": "={{ $('Configuration').first().json.base_url + $json.download_url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $('Configuration').first().json.token }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "position": [
+        1760,
+        -80
+      ],
+      "typeVersion": 4.2
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuration": {
+      "main": [
+        [
+          {
+            "node": "Load Examples",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Examples": {
+      "main": [
+        [
+          {
+            "node": "Submit Render",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Submit Render": {
+      "main": [
+        [
+          {
+            "node": "Wait for Render",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for Render": {
+      "main": [
+        [
+          {
+            "node": "Poll Render",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Poll Render": {
+      "main": [
+        [
+          {
+            "node": "Check Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Result": {
+      "main": [
+        [
+          {
+            "node": "Video Ready?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Video Ready?": {
+      "main": [
+        [
+          {
+            "node": "Download MP4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait for Render",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

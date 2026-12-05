@@ -1,0 +1,9 @@
+services:
+  motion-studio:
+    build: .
+    image: oxygen-motion-studio:0.2.0
+    restart: unless-stopped
+    ports: ["8010:8010"]
+    shm_size: 1gb
+    env_file: .env
+    volumes: ["./data:/data"]

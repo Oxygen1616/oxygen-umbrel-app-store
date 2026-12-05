@@ -1,0 +1,17 @@
+import fs from 'node:fs';
+import {randomUUID} from 'node:crypto';
+const nodes=[];const add=(name,type,parameters,position,typeVersion=1)=>nodes.push({id:randomUUID(),name,type,parameters,position,typeVersion});
+const headers={parameters:[{name:'Authorization',value:"={{ 'Bearer ' + $('Configuration').first().json.token }}"}]};
+add('Manual Trigger','n8n-nodes-base.manualTrigger',{},[0,0]);
+add('Configuration','n8n-nodes-base.code',{jsCode:"return [{json:{base_url:'http://oxygen-motion-studio_server_1:8010',token:'',mode:'diagram',engine:'anything2explainer',theme:'reference',resolution:'1080p',fps:30,narrate:false,captions:false}}];"},[220,0],2);
+add('Load Examples','n8n-nodes-base.httpRequest',{url:"={{ $('Configuration').first().json.base_url + '/api/presets' }}",sendHeaders:true,headerParameters:headers,options:{}},[440,0],4.2);
+add('Submit Render','n8n-nodes-base.httpRequest',{method:'POST',url:"={{ $('Configuration').first().json.base_url + '/api/jobs' }}",sendHeaders:true,headerParameters:headers,sendBody:true,specifyBody:'json',jsonBody:"={{ ({ ...$json[$('Configuration').first().json.mode], ...$('Configuration').first().json }) }}",options:{}},[660,0],4.2);
+add('Wait for Render','n8n-nodes-base.wait',{amount:5},[880,0],1.1);
+add('Poll Render','n8n-nodes-base.httpRequest',{url:"={{ $('Configuration').first().json.base_url + '/api/jobs/' + $('Submit Render').first().json.id }}",sendHeaders:true,headerParameters:headers,options:{}},[1100,0],4.2);
+add('Check Result','n8n-nodes-base.code',{jsCode:"const j=$input.first().json; if(j.status==='failed')throw new Error(j.error||'Motion Studio render failed');if($runIndex>720)throw new Error('Render exceeded one hour');return [{json:j}];"},[1320,0],2);
+add('Video Ready?','n8n-nodes-base.if',{conditions:{options:{caseSensitive:true,leftValue:'',typeValidation:'strict',version:2},conditions:[{id:randomUUID(),leftValue:'={{ $json.status }}',rightValue:'done',operator:{type:'string',operation:'equals'}}],combinator:'and'},options:{}},[1540,0],2.2);
+add('Download MP4','n8n-nodes-base.httpRequest',{url:"={{ $('Configuration').first().json.base_url + $json.download_url }}",sendHeaders:true,headerParameters:headers,options:{response:{response:{responseFormat:'file'}}}},[1760,-80],4.2);
+const e=n=>({node:n,type:'main',index:0});const connections={};
+for(const [a,b]of [['Manual Trigger','Configuration'],['Configuration','Load Examples'],['Load Examples','Submit Render'],['Submit Render','Wait for Render'],['Wait for Render','Poll Render'],['Poll Render','Check Result'],['Check Result','Video Ready?']])connections[a]={main:[[e(b)]]};
+connections['Video Ready?']={main:[[e('Download MP4')],[e('Wait for Render')]]};
+fs.mkdirSync(new URL('../n8n/',import.meta.url),{recursive:true});fs.writeFileSync(new URL('../n8n/Motion Studio - Render Example.json',import.meta.url),JSON.stringify({name:'Motion Studio - Render Example',nodes,connections,active:false,settings:{executionOrder:'v1'}},null,2));
