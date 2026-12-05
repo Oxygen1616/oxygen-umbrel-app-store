@@ -4,7 +4,7 @@ name: Flow MCP
 tagline: AI Video Automation Engine for Google Flow
 icon: https://raw.githubusercontent.com/Oxygen1616/oxygen-umbrel-app-store/master/oxygen-flow-mcp/logo.png
 category: AI
-version: "0.2.19"
+version: "0.2.20"
 port: 8787
 description: >-
   Flow MCP is an automation engine, REST API, and Model Context Protocol (MCP) server for Google Flow (https://labs.google/fx/tools/flow). It automates the full video creation lifecycle: prompt-driven image and video shot generation, character creation and consistency edits, Gemini neural TTS voiceovers, multi-scene timeline assembly with audio ducking, and dynamic animated subtitles.
