@@ -4,7 +4,7 @@ name: Motion Studio
 tagline: Animated explainers with a local render queue and n8n API
 icon: https://raw.githubusercontent.com/Oxygen1616/oxygen-umbrel-app-store/master/oxygen-motion-studio/icon.png
 category: AI
-version: "0.3.3"
+version: "0.3.4"
 port: 8010
 description: >-
   Build black-and-white animated explainers from editable storyboards.
