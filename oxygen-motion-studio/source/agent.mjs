@@ -24,7 +24,20 @@ export function compileScenes(visuals,locked){
  const notes=[];
  const scenes=visuals.map((visual,i)=>{
   const duration=Math.max(4,locked[i].narration.split(/\s+/).length/2.3+.6);
-  const scene=Scene.parse({...visual,title:locked[i].title,narration:locked[i].narration,duration});
+  const rawElements=Array.isArray(visual?.elements)?visual.elements.map(el=>{
+   if(!el||typeof el!=='object')return el;
+   const e={...el};
+   if(typeof e.x!=='number'||!Number.isFinite(e.x))e.x=120;
+   if(typeof e.y!=='number'||!Number.isFinite(e.y))e.y=220;
+   e.x=bounded(e.x,90,1160);e.y=bounded(e.y,170,570);
+   if(typeof e.width!=='number'||!Number.isFinite(e.width)||e.width<=0)e.width=240;
+   if(typeof e.height!=='number'||!Number.isFinite(e.height)||e.height<=0)e.height=60;
+   if(typeof e.duration!=='number'||!Number.isFinite(e.duration)||e.duration<=0)e.duration=0.6;
+   if(typeof e.at!=='number'||!Number.isFinite(e.at)||e.at<0)e.at=0;
+   if(typeof e.fontSize!=='number'||!Number.isFinite(e.fontSize)||e.fontSize<12)e.fontSize=24;
+   return e;
+  }):visual?.elements;
+  const scene=Scene.parse({...visual,elements:rawElements,title:locked[i].title,narration:locked[i].narration,duration});
   for(const e of scene.elements){
    const before=JSON.stringify(e);
    e.x=bounded(e.x,90,1160);e.y=bounded(e.y,170,570);

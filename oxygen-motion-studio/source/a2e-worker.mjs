@@ -13,7 +13,7 @@ try{
  const cache=path.resolve(folder,'../..','remotion-cache',hash);let serveUrl;
  try{await fs.access(path.join(cache,'index.html'));serveUrl=cache;}catch{serveUrl=await bundle({entryPoint:path.join(root,'remotion/index.tsx'),publicDir:path.join(root,'vendor/anything2explainer/template/public'),outDir:cache,onProgress:progress=>process.send?.({progress:Math.round(progress*.15)})});}
  const browserExecutable=process.env.REMOTION_BROWSER_EXECUTABLE||process.env.CHROMIUM_EXECUTABLE||chromium.executablePath();
- const common={serveUrl,inputProps,browserExecutable,chromiumOptions:{gl:'swangle'}};
+ const common={serveUrl,inputProps,browserExecutable,chromeMode:'chrome-for-testing',chromiumOptions:{gl:'swangle'}};
  const composition=await selectComposition({...common,id:'MotionExplainer'});
  // Save a representative frame of each scene for review before final encoding.
  let cursor=0;for(let i=0;i<inputProps.board.scenes.length;i++){
