@@ -4,7 +4,7 @@ name: Vids MCP
 tagline: AI Video Automation MCP Server for Google Vids
 icon: https://raw.githubusercontent.com/Oxygen1616/oxygen-umbrel-app-store/master/oxygen-vids-mcp/logo.png
 category: AI
-version: "0.1.0"
+version: "0.1.1"
 port: 8790
 description: >-
   Vids MCP is a Model Context Protocol (MCP) server that lets Claude, Hermes Agent, Murmur, OpenClaw, and other AI assistants drive Google Vids (https://docs.google.com/videos/) in your Umbrel Brave browser: AI video clips, talking avatars, voiceovers, music, layer positioning, and MP4/GIF export.
