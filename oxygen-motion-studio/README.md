@@ -1,5 +1,7 @@
 # Motion Studio for Umbrel
 
+Version 0.3.1 adds **Create script and editable storyboard** and **AI and narration connections** in the browser. OmniRoute on port 20128 and Kokoro on port 8877 are preconfigured. Select FreeLLMAPI or Custom when needed. See `source/AI-AGENT.md` and import `source/n8n/Motion Studio - AI Agent to Narrated Video.json` for the full automation.
+
 Install Motion Studio from the Oxygen app store after the container publication succeeds. The app runs on port 8010 behind Umbrel's app proxy. The image is published at `ghcr.io/oxygen1616/oxygen-motion-studio:0.2.0` by `.github/workflows/motion-studio.yml`.
 
 Initial build: **linux/amd64 only**. ARM images are not published by this workflow.

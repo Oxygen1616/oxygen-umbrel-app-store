@@ -42,7 +42,7 @@ async function work(){
  }catch(e){j.status='failed';j.error=e.message;await save(j);}}}finally{running=false;}
 }
 const app=express();app.use(express.json({limit:'30mb'}));
-app.get('/health',(_req,res)=>res.json({status:'ok',version:'0.3.0',default_engine:'anything2explainer'}));
+app.get('/health',(_req,res)=>res.json({status:'ok',version:'0.3.1',default_engine:'anything2explainer'}));
 app.use('/api',(req,res,next)=>{const expected=process.env.API_TOKEN;if(expected){const actual=Buffer.from((req.headers.authorization||'').replace(/^Bearer /,''));const desired=Buffer.from(expected);if(actual.length!==desired.length||!timingSafeEqual(actual,desired))return res.status(401).json({error:'Bearer token required'});}next();});
 app.get('/api/presets',(_req,res)=>res.json(presets));
 const agentServices=await connectAgent(app,{root,data});

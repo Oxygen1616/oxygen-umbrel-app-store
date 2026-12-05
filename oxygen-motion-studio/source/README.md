@@ -1,5 +1,7 @@
 # Oxygen Motion Studio — Anything2Explainer integration
 
+**Version 0.3.1:** The app now includes a script writer and a storyboard director with the runtime pipeline skill. Configure OmniRoute, FreeLLMAPI, custom providers, and Kokoro from the browser. The Umbrel defaults connect to OmniRoute 20128 and Kokoro 8877. See **AI-AGENT.md** for the current interface, endpoint settings and n8n automation. That document supersedes the older environment-only planner instructions below.
+
 Version 0.2.0 defaults to a separate Remotion worker using vendored anything2explainer components. The same browser editor, API queue and n8n contract support both renderers. Read **ANYTHING2EXPLAINER.md** for integration scope and the upstream noncommercial license. The sections below originally described the SVG renderer; Remotion additionally supports an optional dark theme, approximate captions and a progress bar.
 
 A separate local app for generating black-and-white animated explainers with n8n. Three working templates: whiteboard path drawing, diagram reveals, and kinetic text. A browser editor submits the same storyboard JSON as the API.

@@ -4,18 +4,19 @@ services:
     environment:
       APP_HOST: oxygen-motion-studio_server_1
       APP_PORT: 8010
+      PROXY_AUTH_ADD: "false"
   server:
-    image: ghcr.io/oxygen1616/oxygen-motion-studio:0.2.0
+    image: ghcr.io/oxygen1616/oxygen-motion-studio:0.3.1
     restart: unless-stopped
     shm_size: 1gb
     environment:
       PORT: "8010"
       DATA_DIR: /data
       API_TOKEN: ${MOTION_STUDIO_API_TOKEN:-}
-      LLM_BASE_URL: ${MOTION_STUDIO_LLM_BASE_URL:-}
-      LLM_MODEL: ${MOTION_STUDIO_LLM_MODEL:-}
+      LLM_BASE_URL: ${MOTION_STUDIO_LLM_BASE_URL:-http://host.docker.internal:20128/v1}
+      LLM_MODEL: ${MOTION_STUDIO_LLM_MODEL:-auto/best-coding-fast}
       LLM_API_KEY: ${MOTION_STUDIO_LLM_API_KEY:-}
-      KOKORO_BASE_URL: ${MOTION_STUDIO_KOKORO_BASE_URL:-}
+      KOKORO_BASE_URL: ${MOTION_STUDIO_KOKORO_BASE_URL:-http://host.docker.internal:8877/v1}
       KOKORO_VOICE: ${MOTION_STUDIO_KOKORO_VOICE:-am_onyx}
       RENDER_CONCURRENCY: "2"
     volumes:

@@ -1,0 +1,18 @@
+import fs from 'node:fs';
+import {randomUUID} from 'node:crypto';
+const url=new URL('../n8n/Motion Studio - Render Example.json',import.meta.url);
+const w=JSON.parse(fs.readFileSync(url,'utf8'));w.name='Motion Studio - AI Agent to Narrated Video';
+const get=name=>w.nodes.find(n=>n.name===name);
+get('Configuration').parameters.jsCode="return [{json:{base_url:'http://oxygen-motion-studio_server_1:8010',token:'',input_type:'topic',text:'Explain how a battery lights a bulb using a simple circuit example.',duration_seconds:45,mode:'diagram',theme:'reference',resolution:'1080p',narrate:true,captions:false}}];";
+const headers={parameters:[{name:'Authorization',value:"={{ 'Bearer ' + $('Configuration').first().json.token }}"}]};
+w.nodes=w.nodes.filter(n=>n.name!=='Load Examples');delete w.connections['Load Examples'];
+const add=(name,type,parameters,position,typeVersion=2)=>w.nodes.push({name,type,parameters,position,typeVersion,id:randomUUID()});
+add('Submit Agent','n8n-nodes-base.httpRequest',{method:'POST',url:"={{ $('Configuration').first().json.base_url + '/api/agent' }}",sendHeaders:true,headerParameters:headers,sendBody:true,specifyBody:'json',jsonBody:"={{ $('Configuration').first().json }}",options:{}},[440,-240],4.2);
+add('Wait for Agent','n8n-nodes-base.wait',{amount:5},[660,-240],1.1);
+add('Poll Agent','n8n-nodes-base.httpRequest',{url:"={{ $('Configuration').first().json.base_url + $('Submit Agent').first().json.status_url }}",sendHeaders:true,headerParameters:headers,options:{}},[880,-240],4.2);
+add('Check Agent','n8n-nodes-base.code',{jsCode:"const p=$input.first().json;if(p.status==='failed')throw Error(p.error||'AI planning failed');if($runIndex>720)throw Error('AI planning exceeded one hour');return [{json:p}];"},[1100,-240]);
+add('Storyboard Ready?','n8n-nodes-base.if',{conditions:{options:{caseSensitive:true,leftValue:'',typeValidation:'strict',version:2},conditions:[{id:randomUUID(),leftValue:'={{ $json.status }}',rightValue:'done',operator:{type:'string',operation:'equals'}}],combinator:'and'},options:{}},[1320,-240],2.2);
+get('Submit Render').parameters.jsonBody='={{ $json.storyboard }}';
+const e=n=>({node:n,type:'main',index:0});
+w.connections['Configuration']={main:[[e('Submit Agent')]]};w.connections['Submit Agent']={main:[[e('Wait for Agent')]]};w.connections['Wait for Agent']={main:[[e('Poll Agent')]]};w.connections['Poll Agent']={main:[[e('Check Agent')]]};w.connections['Check Agent']={main:[[e('Storyboard Ready?')]]};w.connections['Storyboard Ready?']={main:[[e('Submit Render')],[e('Wait for Agent')]]};
+fs.writeFileSync(new URL('../n8n/Motion Studio - AI Agent to Narrated Video.json',import.meta.url),JSON.stringify(w,null,2));
