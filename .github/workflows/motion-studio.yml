@@ -40,11 +40,11 @@ jobs:
           platforms: linux/amd64
           push: true
           tags: |
-            ghcr.io/oxygen1616/oxygen-motion-studio:0.2.0
+            ghcr.io/oxygen1616/oxygen-motion-studio:0.3.0
             ghcr.io/oxygen1616/oxygen-motion-studio:latest
           labels: |
             org.opencontainers.image.source=https://github.com/Oxygen1616/oxygen-umbrel-app-store
             org.opencontainers.image.title=Oxygen Motion Studio
-            org.opencontainers.image.version=0.2.0
+            org.opencontainers.image.version=0.3.0
           cache-from: type=gha
           cache-to: type=gha,mode=max
