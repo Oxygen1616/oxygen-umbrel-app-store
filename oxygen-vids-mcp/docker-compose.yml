@@ -31,6 +31,7 @@ services:
       - VIDS_MCP_PORT=8790
       - VIDS_MCP_BIND=0.0.0.0
       - VIDS_MCP_HOME=/data/.vids-mcp
+      - VIDS_MCP_OUTPUT=/data/out
       - VIDS_MCP_ALLOW_HOSTS=*
       - VIDS_MCP_TOKEN=${APP_PASSWORD}
     command:
