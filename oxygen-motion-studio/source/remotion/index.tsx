@@ -56,6 +56,12 @@ const ThemeBackground:React.FC<{t:any}>=({t})=>{
  if(t.grid==='dot-dark')return <AbsoluteFill style={{backgroundImage:'radial-gradient(circle, rgba(255,255,255,.045) 1px, transparent 1.5px)',backgroundSize:'22px 22px'}}/>;
  if(t.grid==='sketchnote')return <AbsoluteFill style={{backgroundImage:'radial-gradient(circle, rgba(26,25,23,.16) 1.3px, transparent 1.5px)',backgroundSize:'26px 26px'}}/>;
  if(t.grid==='chalkboard')return <AbsoluteFill style={{backgroundImage:'radial-gradient(ellipse at 50% 45%, rgba(255,255,255,.045), transparent 70%)'}}/>;
+ if(t.grid==='vintage-grain')return <AbsoluteFill style={{backgroundImage:'radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(20,18,16,.14) 100%), repeating-linear-gradient(0deg, rgba(20,18,16,.025) 0 1px, transparent 1px 3px)'}}/>;
+ if(t.grid==='cel-crt')return <AbsoluteFill style={{backgroundImage:'linear-gradient(180deg, rgba(56,189,248,.12) 0%, rgba(244,63,94,.08) 100%), repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 4px)'}}/>;
+ if(t.grid==='portal-glow')return <AbsoluteFill style={{backgroundImage:'radial-gradient(circle at 75% 35%, rgba(74,222,128,.16), transparent 45%), radial-gradient(circle at 20% 80%, rgba(56,189,248,.10), transparent 45%)'}}/>;
+ if(t.grid==='midcentury')return <AbsoluteFill style={{backgroundImage:'linear-gradient(90deg, rgba(234,88,12,.06) 0 32%, transparent 32%), radial-gradient(circle at 80% 25%, rgba(13,148,136,.08), transparent 45%)'}}/>;
+ if(t.grid==='comic-paper')return <AbsoluteFill style={{backgroundImage:'radial-gradient(ellipse at 50% 50%, transparent 60%, rgba(68,53,37,.12) 100%), linear-gradient(rgba(68,53,37,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(68,53,37,.05) 1px, transparent 1px)',backgroundSize:'100% 100%, 48px 48px, 48px 48px'}}/>;
+ if(t.grid==='manga-screentone')return <AbsoluteFill style={{backgroundImage:'radial-gradient(circle, rgba(9,9,11,.13) 1.2px, transparent 1.4px)',backgroundSize:'10px 10px'}}/>;
  if(t.grid==='ref-dots')return <AbsoluteFill style={{backgroundImage:'radial-gradient(ellipse at 42% 60%, rgba(120,45,24,.11), transparent 58%), radial-gradient(circle, rgba(255,255,255,.035) 1px, transparent 1.5px)',backgroundSize:'100% 100%, 22px 22px'}}/>;
  return null;
 };
@@ -256,8 +262,8 @@ const SketchPosterFilm:React.FC<{board:any;audioSources:string[];th:any}>=({boar
     const tLocal=t-starts[i];
     if(tLocal<-0.05)return null;
     const badgeInk=th.dark?'#111111':(['#eab308','#fde047'].includes(th.accent)?'#111111':'#ffffff');
-    return <div key={i} style={{position:'absolute',left:zx,top:zy,width:1280,height:720}}>
-     <div style={{position:'absolute',inset:'24px 36px 40px 36px',borderRadius:th.radius+4,border:th.id==='chalkboard'?'6px solid #4a3728':th.id==='whiteboard'?'3px solid #cbd5e1':`2px dashed ${th.dark?'rgba(255,255,255,0.16)':'rgba(26,25,23,0.16)'}`,pointerEvents:'none'}}/>
+    <div key={i} style={{position:'absolute',left:zx,top:zy,width:1280,height:720}}>
+     <div style={{position:'absolute',inset:'24px 36px 40px 36px',borderRadius:th.radius+4,border:th.id==='chalkboard'?'6px solid #4a3728':th.id==='whiteboard'?'3px solid #cbd5e1':th.id==='manga-panels'?`4px solid ${th.ink}`:th.id==='comic-history'?`4px double ${th.stroke}`:['rubber-hose','scifi-toon','cel-anime-80s','midcentury-toon'].includes(th.id)?`4px solid ${th.stroke}`:`2px dashed ${th.dark?'rgba(255,255,255,0.16)':'rgba(26,25,23,0.16)'}`,pointerEvents:'none'}}/>
      <div style={{position:'absolute',left:56,top:42,width:44,height:44,borderRadius:999,background:th.accent,color:badgeInk,fontFamily:th.font,fontWeight:700,fontSize:20,display:'grid',placeItems:'center'}}>{String(i+1).padStart(2,'0')}</div>
      <CText cx={640} cy={74} size={Math.min(42,1000/Math.max(1,scene.title.length)*1.6)} color={th.ink} family={th.font}>{scene.title}</CText>
      <svg viewBox="0 0 1280 130" style={{position:'absolute',left:0,top:0,width:1280,height:130,pointerEvents:'none'}}>
