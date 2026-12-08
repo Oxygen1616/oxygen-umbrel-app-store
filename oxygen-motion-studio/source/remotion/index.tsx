@@ -132,9 +132,151 @@ const Shot:React.FC<{scene:any;board:any;audio?:string}> = ({scene,board,audio})
   {board.captions&&caption?<SubtitleLine text={caption} color={th.ink} stroke={th.dark?4:0}/>:null}
  </AbsoluteFill>;
 };
+const eio=(t:number)=>{const x=clamp(t);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;};
+
+const ZoneElements:React.FC<{scene:any;th:any;tLocal:number;fps:number}>=({scene,th,tLocal,fps})=>{
+ const hlBg=th.dark?'rgba(253,224,71,0.22)':'rgba(234,179,8,0.34)';
+ const badgeInk=th.dark?'#111111':(['#eab308','#fde047'].includes(th.accent)?'#111111':'#ffffff');
+ return <>
+  {scene.elements.map((e:any,i:number)=>{
+   const p=clamp((tLocal-e.at)/e.duration);
+   if(p<=0)return null;
+   const v=e.variant||'default';
+   if(e.type==='box'){
+    const boxFill=v==='badge'?th.accent:v==='highlight'?hlBg:th.paper;
+    const boxStroke=v==='accent'||v==='highlight'||v==='badge'?th.accent:th.stroke;
+    const boxInk=v==='badge'?badgeInk:th.ink;
+    const sw=v==='accent'?4:3;
+    const textP=clamp((p-0.35)/0.65);
+    return <React.Fragment key={i}>
+     <svg viewBox="0 0 1280 720" style={{position:'absolute',inset:0,width:1280,height:720,pointerEvents:'none'}}>
+      <rect x={e.x} y={e.y} width={e.width} height={e.height} rx={th.radius} fill={boxFill} fillOpacity={clamp(p*1.6)*0.92} stroke="none"/>
+      <rect x={e.x} y={e.y} width={e.width} height={e.height} rx={th.radius} fill="none" stroke={boxStroke} strokeWidth={sw} strokeDasharray={v==='dashed'?'10 7':'1'} pathLength={v==='dashed'?undefined:1} strokeDashoffset={v==='dashed'?0:1-p} opacity={v==='dashed'?p:1} filter="url(#sketch-wobble)"/>
+      <rect x={e.x+1.5} y={e.y+1.5} width={Math.max(1,e.width-3)} height={Math.max(1,e.height-3)} rx={th.radius} fill="none" stroke={boxStroke} strokeWidth={sw*0.55} opacity={0.45*p} pathLength={1} strokeDasharray={1} strokeDashoffset={1-p} filter="url(#sketch-wobble)"/>
+     </svg>
+     <div style={{position:'absolute',left:e.x,top:e.y,width:e.width,height:e.height,display:'grid',placeItems:'center',fontFamily:th.font,fontSize:e.fontSize,fontWeight:v==='badge'?700:600,color:boxInk,overflowWrap:'anywhere',padding:10,boxSizing:'border-box',textAlign:'center',clipPath:`inset(0 ${(1-textP)*100}% 0 0)`}}>{e.text}</div>
+    </React.Fragment>;
+   }
+   if(e.type==='text'){
+    const tStyle:React.CSSProperties={position:'absolute',left:e.x,top:e.y,fontFamily:th.font,fontSize:e.fontSize,fontWeight:700,color:v==='accent'?th.accent:v==='badge'?badgeInk:th.ink,maxWidth:1180-e.x,overflowWrap:'anywhere',clipPath:`inset(0 ${(1-p)*100}% 0 0)`,...(v==='highlight'?{background:hlBg,padding:'4px 12px',borderRadius:6}:v==='badge'?{background:th.accent,padding:'6px 14px',borderRadius:999}:{})};
+    return <div key={i} style={tStyle}>{e.text}</div>;
+   }
+   if(e.type==='circle'){
+    const cFill=v==='badge'?th.accent:v==='highlight'?hlBg:th.paper;
+    const cStroke=v==='default'?th.stroke:th.accent;
+    const cInk=v==='badge'?badgeInk:th.ink;
+    const textP=clamp((p-0.35)/0.65);
+    return <React.Fragment key={i}>
+     <svg viewBox="0 0 1280 720" style={{position:'absolute',inset:0,width:1280,height:720,pointerEvents:'none'}}>
+      <ellipse cx={e.x+e.width/2} cy={e.y+e.height/2} rx={e.width/2} ry={e.height/2} fill={cFill} fillOpacity={clamp(p*1.6)*0.92} stroke={cStroke} strokeWidth={4} strokeDasharray={v==='dashed'?'10 7':'1'} pathLength={v==='dashed'?undefined:1} strokeDashoffset={v==='dashed'?0:1-p} opacity={v==='dashed'?p:1} filter="url(#sketch-wobble)"/>
+     </svg>
+     {e.text?<div style={{position:'absolute',left:e.x,top:e.y,width:e.width,height:e.height,display:'grid',placeItems:'center',fontFamily:th.font,fontSize:e.fontSize,fontWeight:700,color:cInk,padding:10,boxSizing:'border-box',textAlign:'center',overflowWrap:'anywhere',clipPath:`inset(0 ${(1-textP)*100}% 0 0)`}}>{e.text}</div>:null}
+    </React.Fragment>;
+   }
+   if(e.type==='sketch'){
+    const sk=SKETCH_PATHS[e.icon||'star']||SKETCH_PATHS.star;
+    const s=Math.min(e.width,e.height)/100;
+    const ox=e.x+(e.width-s*100)/2,oy=e.y+(e.height-s*100)/2;
+    const sw=(e.strokeWidth||4)/Math.max(.5,s);
+    const textP=clamp((p-0.4)/0.6);
+    return <React.Fragment key={i}>
+     <svg viewBox="0 0 1280 720" style={{position:'absolute',inset:0,width:1280,height:720,pointerEvents:'none'}}>
+      <g transform={`translate(${ox} ${oy}) scale(${s})`} filter="url(#sketch-wobble)">
+       {sk.ink.map((d,k)=><path key={'i'+k} d={d} fill="none" stroke={th.ink} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1-p}/>)}
+       {(sk.accent||[]).map((d,k)=><path key={'a'+k} d={d} fill="none" stroke={th.accent} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1-p}/>)}
+      </g>
+     </svg>
+     {e.text?<div style={{position:'absolute',left:e.x-20,top:e.y+e.height+6,width:e.width+40,fontFamily:th.font,fontSize:Math.min(e.fontSize,24),fontWeight:700,color:th.ink,textAlign:'center',overflowWrap:'anywhere',clipPath:`inset(0 ${(1-textP)*100}% 0 0)`}}>{e.text}</div>:null}
+    </React.Fragment>;
+   }
+   const x2=typeof e.x2==='number'?e.x2:e.x+e.width;const y2=typeof e.y2==='number'?e.y2:e.y;
+   const pathStroke=v==='accent'||v==='highlight'?th.accent:th.ink;
+   const pathWidth=e.strokeWidth||(v==='highlight'?16:4);
+   return <svg key={i} viewBox="0 0 1280 720" style={{position:'absolute',inset:0,width:1280,height:720,pointerEvents:'none'}}>
+    {e.type==='arrow'?<SketchArrow x0={e.x} y0={e.y} x1={x2} y1={y2} curve={e.curve||0} p={p} color={th.accent} dashed={v==='dashed'} sw={e.strokeWidth||4} sketchy={true}/>:null}
+    {e.type==='path'?<path d={e.d} fill="none" stroke={pathStroke} strokeWidth={pathWidth} strokeLinecap="round" strokeLinejoin="round" opacity={v==='highlight'?0.38:1} pathLength={1} strokeDasharray={1} strokeDashoffset={1-p} filter="url(#sketch-wobble)"/>:null}
+   </svg>;
+  })}
+ </>;
+};
+
+const SketchPosterFilm:React.FC<{board:any;audioSources:string[];th:any}>=({board,audioSources,th})=>{
+ const frame=useCurrentFrame(),{durationInFrames,fps}=useVideoConfig(),t=frame/fps;
+ const scenes=board.scenes||[];const n=scenes.length;
+ const cols=n<=2?Math.max(1,n):Math.ceil(Math.sqrt(n));
+ const rows=Math.max(1,Math.ceil(n/cols));
+ const strideX=1380,strideY=820;
+ const worldW=cols*strideX-100,worldH=rows*strideY-100;
+ const starts:number[]=[];let acc=0;
+ for(const sc of scenes){starts.push(acc);acc+=Math.ceil(sc.duration*fps)/fps;}
+ let idx=0;for(let i=0;i<n;i++){if(t>=starts[i])idx=i;}
+ const zoneCenter=(i:number)=>({x:(i%cols)*strideX+640,y:Math.floor(i/cols)*strideY+360});
+ const cur=zoneCenter(idx);
+ const tIn=t-starts[idx];
+ let camX=cur.x,camY=cur.y,zoom=1;
+ if(idx>0&&tIn<0.7){
+  const prev=zoneCenter(idx-1),u=eio(tIn/0.7);
+  camX=prev.x+(cur.x-prev.x)*u;camY=prev.y+(cur.y-prev.y)*u;
+  zoom=1-0.22*Math.sin(Math.PI*u);
+ }
+ const lastDur=scenes[idx]?.duration||4;
+ if(n>1&&idx===n-1&&lastDur>2.2&&tIn>lastDur-1.3){
+  const u=eio((tIn-(lastDur-1.3))/1.3);
+  const fullZoom=Math.min(1220/worldW,660/worldH);
+  camX=cur.x+(worldW/2-cur.x)*u;camY=cur.y+(worldH/2-cur.y)*u;
+  zoom=1+(fullZoom-1)*u;
+ }
+ let cursor=0;
+ const activeScene=scenes[idx];
+ const words=(activeScene?.narration||'').split(/\s+/).filter(Boolean);
+ const chunks:string[]=[];let chunk='';for(const w of words){if((chunk+' '+w).length>45&&chunk){chunks.push(chunk);chunk='';}chunk+=(chunk?' ':'')+w;}if(chunk)chunks.push(chunk);
+ const caption=chunks[Math.min(chunks.length-1,Math.floor(clamp(tIn/Math.max(0.1,lastDur))*chunks.length))]||'';
+ return <AbsoluteFill style={{background:th.bg,overflow:'hidden'}}>
+  <Fonts/>
+  <div style={{position:'absolute',left:0,top:0,width:worldW,height:worldH,transform:`translate(${640-camX*zoom}px, ${360-camY*zoom}px) scale(${zoom})`,transformOrigin:'0 0'}}>
+   <ThemeBackground t={th}/>
+   <svg viewBox={`0 0 ${worldW} ${worldH}`} style={{position:'absolute',inset:0,width:worldW,height:worldH,pointerEvents:'none'}}>
+    <defs>
+     <filter id="sketch-wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="2" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2"/>
+     </filter>
+    </defs>
+    {scenes.slice(0,-1).map((_:any,i:number)=>{
+     const a=zoneCenter(i),b=zoneCenter(i+1),pConn=clamp((t-starts[i+1]+0.2)/0.6);
+     if(pConn<=0)return null;
+     const sameRow=Math.floor(i/cols)===Math.floor((i+1)/cols);
+     const x0=sameRow?a.x+560:a.x,y0=sameRow?a.y:a.y+300;
+     const x1=sameRow?b.x-560:b.x,y1=sameRow?b.y:b.y-300;
+     return <SketchArrow key={'conn'+i} x0={x0} y0={y0} x1={x1} y1={y1} curve={sameRow?-45:55} p={pConn} color={th.accent} dashed={true} sw={5} sketchy={true}/>;
+    })}
+   </svg>
+   {scenes.map((scene:any,i:number)=>{
+    const zx=(i%cols)*strideX,zy=Math.floor(i/cols)*strideY;
+    const tLocal=t-starts[i];
+    if(tLocal<-0.05)return null;
+    const badgeInk=th.dark?'#111111':(['#eab308','#fde047'].includes(th.accent)?'#111111':'#ffffff');
+    return <div key={i} style={{position:'absolute',left:zx,top:zy,width:1280,height:720}}>
+     <div style={{position:'absolute',inset:'24px 36px 40px 36px',borderRadius:th.radius+4,border:th.id==='chalkboard'?'6px solid #4a3728':th.id==='whiteboard'?'3px solid #cbd5e1':`2px dashed ${th.dark?'rgba(255,255,255,0.16)':'rgba(26,25,23,0.16)'}`,pointerEvents:'none'}}/>
+     <div style={{position:'absolute',left:56,top:42,width:44,height:44,borderRadius:999,background:th.accent,color:badgeInk,fontFamily:th.font,fontWeight:700,fontSize:20,display:'grid',placeItems:'center'}}>{String(i+1).padStart(2,'0')}</div>
+     <CText cx={640} cy={74} size={Math.min(42,1000/Math.max(1,scene.title.length)*1.6)} color={th.ink} family={th.font}>{scene.title}</CText>
+     <svg viewBox="0 0 1280 130" style={{position:'absolute',left:0,top:0,width:1280,height:130,pointerEvents:'none'}}>
+      <path d={`M 360 108 Q 640 ${th.id==='sketchnote'?100:114} 920 108`} fill="none" stroke={th.accent} strokeWidth={th.id==='sketchnote'?12:5} strokeLinecap="round" opacity={th.id==='sketchnote'?0.45:0.85} pathLength={1} strokeDasharray={1} strokeDashoffset={1-clamp(tLocal/0.45)}/>
+     </svg>
+     <ZoneElements scene={scene} th={th} tLocal={Math.max(0,tLocal)} fps={fps}/>
+    </div>;
+   })}
+  </div>
+  {scenes.map((scene:any,i:number)=>{const from=cursor;const duration=Math.ceil(scene.duration*fps);cursor+=duration;return audioSources[i]?<Sequence key={'a'+i} from={from} durationInFrames={duration}><Audio src={audioSources[i]}/></Sequence>:null;})}
+  {board.captions&&caption?<SubtitleLine text={caption} color={th.ink} stroke={th.dark?4:0}/>:null}
+  {board.progress_bar?<><div style={{position:'absolute',bottom:18,left:100,right:100,height:5,borderRadius:4,background:th.dark?'#333':'#ddd'}}/><div style={{position:'absolute',bottom:18,left:100,height:5,borderRadius:4,background:th.accent,width:`${1080*(frame+1)/durationInFrames}px`}}/></>:null}
+ </AbsoluteFill>;
+};
+
 const Film:React.FC<any>=({board,audioSources})=>{
  const frame=useCurrentFrame(),{durationInFrames,fps}=useVideoConfig();let cursor=0;
  const th=resolveTheme(board.theme);
+ if(th.sketchy)return <SketchPosterFilm board={board} audioSources={audioSources} th={th}/>;
  return <AbsoluteFill style={{background:th.bg}}>
   <Fonts/><ThemeBackground t={th}/>
   {board.scenes.map((scene:any,i:number)=>{const from=cursor;const duration=Math.ceil(scene.duration*fps);cursor+=duration;return <Sequence key={i} from={from} durationInFrames={duration}><Shot board={board} scene={scene} audio={audioSources[i]}/></Sequence>;})}
