@@ -59,5 +59,7 @@ services:
         fi
 
         cd /data/app
+        [ -z "$YOUTUBE_API_KEY" ] && unset YOUTUBE_API_KEY
+        [ -z "$GEMINI_API_KEY" ] && unset GEMINI_API_KEY
         echo "Starting YouTube Pro on 0.0.0.0:5000..."
         exec node dist/index.cjs
