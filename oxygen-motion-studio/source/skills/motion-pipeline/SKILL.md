@@ -25,10 +25,12 @@ The narration for each scene is locked. Illustrate what that narration means. De
 Renderer supports only:
 
 - box: rounded panel at x,y with width,height; optional short centered label in text.
-- circle: ellipse bounding box at x,y with width,height.
+- circle: ellipse bounding box at x,y with width,height; optional centered label in text.
 - arrow: horizontal connector starting at x,y, extending width to the right.
-- path: open SVG path data d only, beginning with M. SVG markup is forbidden. Prefer boxes, circles and arrows unless an actual outline is essential.
+- path: open SVG path data d only, beginning with M (e.g. icons, curves, arches, charts, simple silhouettes inside x90-1190, y170-600). SVG markup is forbidden.
 - text: short left-aligned text at x,y. Use a handful of words, never the full narration.
+
+Vary compositions across scenes — NEVER repeat the same 2-boxes-and-arrow template on consecutive scenes. Mix hub-and-spoke (`circle` center + outer `box`es), 3-column steps, split comparisons, bold kinetic `text` callouts, and custom SVG `path` sketches (especially in `whiteboard` mode).
 
 All positions use a 1280 by 720 design canvas, even when output is 1080p. Title is drawn automatically at the top. Place elements inside x90–1190 and y170–600. Keep typography out of the lower caption/progress area. Keep labels short enough for their panels. Do not overlap separate objects or run arrows through boxes; place endpoints in the gaps. A directed horizontal flow should introduce the destination panel before its connecting arrow starts.
 
