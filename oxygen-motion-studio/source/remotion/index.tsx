@@ -9,11 +9,43 @@ import {LEMO_STYLES} from '../skills/lemo-styles.mjs';
 const clamp=(n:number)=>Math.max(0,Math.min(1,n));
 
 function resolveTheme(name:string){
- if(name==='monochrome')return {bg:'#ffffff',paper:'#ffffff',ink:'#111111',stroke:'#111111',accent:'#111111',font:'Arial',radius:12,dark:false,grid:'none',bloom:false,refStyle:false};
- if(name==='dark')return {bg:'#080808',paper:'#000000',ink:'#f7f7f5',stroke:'#f7f7f5',accent:'#a175f1',font:'Arial',radius:12,dark:true,grid:'dot-field',bloom:true,refStyle:false};
- if(name in LEMO_STYLES){const s=(LEMO_STYLES as any)[name];return {...s,bloom:false,refStyle:true};}
- return {bg:'#080808',paper:'#151515',ink:'#f7f7f5',stroke:'#3b3b3b',accent:'#ff5738',font:'Arial',radius:20,dark:true,grid:'ref-dots',bloom:false,refStyle:true};
+ if(name==='monochrome')return {bg:'#ffffff',paper:'#ffffff',ink:'#111111',stroke:'#111111',accent:'#111111',font:'Arial',radius:12,dark:false,grid:'none',bloom:false,refStyle:false,sketchy:false};
+ if(name==='dark')return {bg:'#080808',paper:'#000000',ink:'#f7f7f5',stroke:'#f7f7f5',accent:'#a175f1',font:'Arial',radius:12,dark:true,grid:'dot-field',bloom:true,refStyle:false,sketchy:false};
+ if(name in LEMO_STYLES){const s=(LEMO_STYLES as any)[name];return {...s,bloom:false,refStyle:false,sketchy:true};}
+ return {bg:'#080808',paper:'#151515',ink:'#f7f7f5',stroke:'#3b3b3b',accent:'#ff5738',font:'Arial',radius:20,dark:true,grid:'ref-dots',bloom:false,refStyle:true,sketchy:false};
 }
+
+const SKETCH_PATHS:Record<string,{ink:string[];accent?:string[]}>={
+ person:{ink:['M50 16 A12 12 0 1 1 49.9 16 Z','M50 38 L50 68','M26 50 L50 44 L74 50','M50 68 L34 92 M50 68 L66 92']},
+ couple:{ink:['M32 20 A10 10 0 1 1 31.9 20 Z','M32 40 L32 68 M16 52 L32 46 L48 54 M32 68 L22 90 M32 68 L40 90','M68 20 A10 10 0 1 1 67.9 20 Z','M68 40 L68 68 M52 54 L68 46 L84 52 M68 68 L60 90 M68 68 L78 90'],accent:['M50 36 C44 28 38 34 50 44 C62 34 56 28 50 36 Z']},
+ family:{ink:['M26 22 A9 9 0 1 1 25.9 22 Z','M26 40 L26 70 M14 52 L26 46 L38 54 M26 70 L18 90 M26 70 L34 90','M74 22 A9 9 0 1 1 73.9 22 Z','M74 40 L74 70 M62 54 L74 46 L86 52 M74 70 L66 90 M74 70 L82 90'],accent:['M50 44 A7 7 0 1 1 49.9 44 Z','M50 58 L50 76 M40 64 L50 60 L60 64 M50 76 L44 90 M50 76 L56 90']},
+ heart:{ink:['M50 84 C20 64 12 42 22 26 C32 14 46 20 50 32 C54 20 68 14 78 26 C88 42 80 64 50 84 Z']},
+ gift:{ink:['M18 42 L82 42 L82 86 L18 86 Z','M14 30 L86 30 L86 42 L14 42 Z'],accent:['M50 30 L50 86','M50 30 C36 14 26 22 38 30 M50 30 C64 14 74 22 62 30']},
+ celebration:{ink:['M22 80 L42 36 L66 60 Z','M34 54 L54 70'],accent:['M60 28 L76 16','M72 44 L90 42','M50 18 L52 6','M80 28 A3 3 0 1 1 79.9 28']},
+ house:{ink:['M14 48 L50 16 L86 48','M22 44 L22 86 L78 86 L78 44','M42 86 L42 58 L58 58 L58 86'],accent:['M62 24 L62 14 L72 14 L72 34']},
+ lightbulb:{ink:['M36 62 C26 52 26 32 38 22 C46 16 54 16 62 22 C74 32 74 52 64 62 L62 72 L38 72 Z','M40 78 L60 78 M42 84 L58 84'],accent:['M50 6 L50 12 M20 20 L26 25 M80 20 L74 25 M12 44 L18 44 M88 44 L82 44']},
+ star:{ink:['M50 10 L61 36 L90 38 L68 56 L75 84 L50 69 L25 84 L32 56 L10 38 L39 36 Z']},
+ book:{ink:['M14 24 C28 18 42 20 50 28 L50 80 C42 74 28 72 14 78 Z','M86 24 C72 18 58 20 50 28 L50 80 C58 74 72 72 86 78 Z'],accent:['M22 40 L40 40 M22 52 L40 52 M60 40 L78 40 M60 52 L78 52']},
+ clock:{ink:['M50 12 A38 38 0 1 1 49.9 12 Z'],accent:['M50 50 L50 26 M50 50 L70 58']},
+ globe:{ink:['M50 12 A38 38 0 1 1 49.9 12 Z','M14 50 L86 50','M22 30 Q50 38 78 30 M22 70 Q50 62 78 70'],accent:['M50 12 Q30 50 50 88 M50 12 Q70 50 50 88']},
+ speech:{ink:['M16 24 Q16 16 26 16 L74 16 Q84 16 84 24 L84 60 Q84 68 74 68 L42 68 L24 84 L28 68 L26 68 Q16 68 16 60 Z'],accent:['M32 36 L68 36 M32 48 L56 48']},
+ check:{ink:['M50 12 A38 38 0 1 1 49.9 12 Z'],accent:['M30 52 L44 66 L72 34']},
+ music:{ink:['M32 72 A10 8 0 1 1 31.9 72 Z','M70 64 A10 8 0 1 1 69.9 64 Z','M40 70 L40 24 L78 16 L78 62'],accent:['M40 34 L78 26']}
+};
+
+const SketchArrow:React.FC<{x0:number;y0:number;x1:number;y1:number;curve?:number;p:number;color:string;dashed?:boolean;sw?:number;sketchy?:boolean}>=({x0,y0,x1,y1,curve=0,p,color,dashed,sw=4,sketchy})=>{
+ const mx=(x0+x1)/2,my=(y0+y1)/2,dx=x1-x0,dy=y1-y0,len=Math.hypot(dx,dy)||1;
+ const cx=mx+(-dy/len)*curve,cy=my+(dx/len)*curve;
+ const d=curve?`M ${x0} ${y0} Q ${cx} ${cy} ${x1} ${y1}`:`M ${x0} ${y0} L ${x1} ${y1}`;
+ const tx=curve?x1-cx:dx,ty=curve?y1-cy:dy,ang=Math.atan2(ty,tx),hs=14;
+ const ax1=x1-hs*Math.cos(ang-0.5),ay1=y1-hs*Math.sin(ang-0.5);
+ const ax2=x1-hs*Math.cos(ang+0.5),ay2=y1-hs*Math.sin(ang+0.5);
+ const headOpacity=clamp((p-0.75)/0.25);
+ return <g filter={sketchy?'url(#sketch-wobble)':undefined}>
+  <path d={d} fill="none" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeDasharray={dashed?'10 8':'1'} pathLength={dashed?undefined:1} strokeDashoffset={dashed?0:1-p} opacity={dashed?p:1}/>
+  <path d={`M ${ax1} ${ay1} L ${x1} ${y1} L ${ax2} ${ay2}`} fill="none" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" opacity={headOpacity}/>
+ </g>;
+};
 
 const ThemeBackground:React.FC<{t:any}>=({t})=>{
  if(t.grid==='dot-field')return <DotFieldBg specs={[]}/>;
@@ -38,14 +70,51 @@ const Shot:React.FC<{scene:any;board:any;audio?:string}> = ({scene,board,audio})
   {audio?<Audio src={audio}/>:null}
   {th.refStyle?<div style={{position:'absolute',left:100,top:82,maxWidth:1080,fontFamily:th.font,fontWeight:700,fontSize:Math.min(48,1800/Math.max(1,scene.title.length)),lineHeight:1.12,color:th.ink}}>{scene.title}</div>:<CText cx={640} cy={95} size={Math.min(40,1000/Math.max(1,scene.title.length)*1.6)} color={th.ink} family={th.font}>{scene.title}</CText>}
   <div style={{position:'absolute',inset:0,transform:'translateY(40px) scaleY(.8)',transformOrigin:'top'}}>
+   <svg viewBox="0 0 1280 720" style={{position:'absolute',inset:0,width:'100%',height:'100%',pointerEvents:'none'}}>
+    <defs>
+     <filter id="sketch-wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="2" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2"/>
+     </filter>
+    </defs>
+   </svg>
    {scene.elements.map((e:any,i:number)=>{
-    const p=clamp((t-e.at)/e.duration);const n=Math.round(e.at*fps);
-    if(e.type==='box')return <SoftIn key={i} N={frame} f0={n} len={Math.round(e.duration*fps)}><Box x={e.x} y={e.y} w={e.width} h={e.height} r={th.radius} stroke={th.stroke} fill={th.paper}><div style={{display:'grid',placeItems:'center',height:'100%',fontFamily:th.font,fontSize:e.fontSize,color:th.ink,overflowWrap:'anywhere',padding:8,boxSizing:'border-box',textAlign:'center'}}>{e.text}</div></Box></SoftIn>;
-    if(e.type==='text')return <SoftIn key={i} N={frame} f0={n} len={Math.round(e.duration*fps)}><div style={{position:'absolute',left:e.x,top:e.y,fontFamily:th.font,fontSize:e.fontSize,fontWeight:700,color:th.ink,maxWidth:1180-e.x,overflowWrap:'anywhere'}}>{e.text}</div></SoftIn>;
-    if(e.type==='circle')return <React.Fragment key={i}><Svg bloom={th.bloom}><ellipse cx={e.x+e.width/2} cy={e.y+e.height/2} rx={e.width/2} ry={e.height/2} fill={th.paper} stroke={th.accent} strokeWidth={4} pathLength={1} strokeDasharray={1} strokeDashoffset={1-p}/></Svg>{e.text?<SoftIn N={frame} f0={n} len={Math.round(e.duration*fps)}><div style={{position:'absolute',left:e.x,top:e.y,width:e.width,height:e.height,display:'grid',placeItems:'center',fontFamily:th.font,fontSize:e.fontSize,fontWeight:700,color:th.ink,padding:10,boxSizing:'border-box',textAlign:'center',overflowWrap:'anywhere'}}>{e.text}</div></SoftIn>:null}</React.Fragment>;
+    const p=clamp((t-e.at)/e.duration);const n=Math.round(e.at*fps);const v=e.variant||'default';
+    const hlBg=th.dark?'rgba(253,224,71,0.22)':'rgba(234,179,8,0.32)';
+    const badgeInk=th.dark?'#111111':(['#eab308','#fde047'].includes(th.accent)?'#111111':'#ffffff');
+    if(e.type==='box'){
+     const boxFill=v==='badge'?th.accent:v==='highlight'?hlBg:th.paper;
+     const boxStroke=v==='accent'||v==='highlight'||v==='badge'?th.accent:th.stroke;
+     const boxInk=v==='badge'?badgeInk:th.ink;
+     if(th.sketchy){
+      return <React.Fragment key={i}><Svg bloom={th.bloom}><rect x={e.x} y={e.y} width={e.width} height={e.height} rx={th.radius} fill={boxFill} stroke={boxStroke} strokeWidth={v==='accent'?4:3} strokeDasharray={v==='dashed'?'10 7':undefined} filter="url(#sketch-wobble)" opacity={p}/></Svg><SoftIn N={frame} f0={n} len={Math.round(e.duration*fps)}><div style={{position:'absolute',left:e.x,top:e.y,width:e.width,height:e.height,display:'grid',placeItems:'center',fontFamily:th.font,fontSize:e.fontSize,fontWeight:v==='badge'?700:600,color:boxInk,overflowWrap:'anywhere',padding:10,boxSizing:'border-box',textAlign:'center'}}>{e.text}</div></SoftIn></React.Fragment>;
+     }
+     return <SoftIn key={i} N={frame} f0={n} len={Math.round(e.duration*fps)}><Box x={e.x} y={e.y} w={e.width} h={e.height} r={th.radius} stroke={boxStroke} fill={boxFill}><div style={{display:'grid',placeItems:'center',height:'100%',fontFamily:th.font,fontSize:e.fontSize,color:boxInk,overflowWrap:'anywhere',padding:8,boxSizing:'border-box',textAlign:'center'}}>{e.text}</div></Box></SoftIn>;
+    }
+    if(e.type==='text'){
+     const tStyle:React.CSSProperties={position:'absolute',left:e.x,top:e.y,fontFamily:th.font,fontSize:e.fontSize,fontWeight:700,color:v==='accent'?th.accent:v==='badge'?badgeInk:th.ink,maxWidth:1180-e.x,overflowWrap:'anywhere',...(v==='highlight'?{background:hlBg,padding:'4px 12px',borderRadius:6}:v==='badge'?{background:th.accent,padding:'6px 14px',borderRadius:999}:{})};
+     return <SoftIn key={i} N={frame} f0={n} len={Math.round(e.duration*fps)}><div style={tStyle}>{e.text}</div></SoftIn>;
+    }
+    if(e.type==='circle'){
+     const cFill=v==='badge'?th.accent:v==='highlight'?hlBg:th.paper;
+     const cStroke=v==='default'&&th.sketchy?th.stroke:th.accent;
+     const cInk=v==='badge'?badgeInk:th.ink;
+     return <React.Fragment key={i}><Svg bloom={th.bloom}><ellipse cx={e.x+e.width/2} cy={e.y+e.height/2} rx={e.width/2} ry={e.height/2} fill={cFill} stroke={cStroke} strokeWidth={4} strokeDasharray={v==='dashed'?'10 7':'1'} pathLength={v==='dashed'?undefined:1} strokeDashoffset={v==='dashed'?0:1-p} opacity={v==='dashed'?p:1} filter={th.sketchy?'url(#sketch-wobble)':undefined}/></Svg>{e.text?<SoftIn N={frame} f0={n} len={Math.round(e.duration*fps)}><div style={{position:'absolute',left:e.x,top:e.y,width:e.width,height:e.height,display:'grid',placeItems:'center',fontFamily:th.font,fontSize:e.fontSize,fontWeight:700,color:cInk,padding:10,boxSizing:'border-box',textAlign:'center',overflowWrap:'anywhere'}}>{e.text}</div></SoftIn>:null}</React.Fragment>;
+    }
+    if(e.type==='sketch'){
+     const sk=SKETCH_PATHS[e.icon||'star']||SKETCH_PATHS.star;
+     const sx=e.width/100,sy=e.height/100,sw=(e.strokeWidth||4)/Math.max(.5,(sx+sy)/2);
+     return <React.Fragment key={i}><Svg bloom={th.bloom}><g transform={`translate(${e.x} ${e.y}) scale(${sx} ${sy})`} filter={th.sketchy?'url(#sketch-wobble)':undefined}>
+      {sk.ink.map((d,k)=><path key={'i'+k} d={d} fill="none" stroke={th.ink} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1-p}/>)}
+      {(sk.accent||[]).map((d,k)=><path key={'a'+k} d={d} fill="none" stroke={th.accent} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1-p}/>)}
+     </g></Svg>{e.text?<SoftIn N={frame} f0={n} len={Math.round(e.duration*fps)}><div style={{position:'absolute',left:e.x-20,top:e.y+e.height+6,width:e.width+40,fontFamily:th.font,fontSize:Math.min(e.fontSize,24),fontWeight:700,color:th.ink,textAlign:'center',overflowWrap:'anywhere'}}>{e.text}</div></SoftIn>:null}</React.Fragment>;
+    }
+    const x2=typeof e.x2==='number'?e.x2:e.x+e.width;const y2=typeof e.y2==='number'?e.y2:e.y;
+    const pathStroke=v==='accent'||v==='highlight'?th.accent:th.ink;
+    const pathWidth=e.strokeWidth||(v==='highlight'?16:4);
     return <Svg key={i} bloom={th.bloom}>
-      {e.type==='arrow'?<><LineArrow x0={e.x} y0={e.y} x1={e.x+e.width} y1={e.y} p={p} color={th.accent}/>{th.refStyle&&p===1?<circle cx={e.x+((t-e.at)%2)/2*e.width} cy={e.y} r={5} fill={th.accent}/>:null}</>:null}
-      {e.type==='path'?<path d={e.d} fill="none" stroke={th.ink} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1-p}/>:null}
+      {e.type==='arrow'?<><SketchArrow x0={e.x} y0={e.y} x1={x2} y1={y2} curve={e.curve||0} p={p} color={th.accent} dashed={v==='dashed'} sw={e.strokeWidth||4} sketchy={th.sketchy}/>{th.refStyle&&p===1?<circle cx={e.x+((t-e.at)%2)/2*(x2-e.x)} cy={e.y+((t-e.at)%2)/2*(y2-e.y)} r={5} fill={th.accent}/>:null}</>:null}
+      {e.type==='path'?<path d={e.d} fill="none" stroke={pathStroke} strokeWidth={pathWidth} strokeLinecap="round" strokeLinejoin="round" opacity={v==='highlight'?0.38:1} pathLength={1} strokeDasharray={1} strokeDashoffset={1-p} filter={th.sketchy?'url(#sketch-wobble)':undefined}/>:null}
     </Svg>;
    })}
   </div>

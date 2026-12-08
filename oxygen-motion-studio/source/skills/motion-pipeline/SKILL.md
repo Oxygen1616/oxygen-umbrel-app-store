@@ -26,11 +26,16 @@ Renderer supports only:
 
 - box: rounded panel at x,y with width,height; optional short centered label in text.
 - circle: ellipse bounding box at x,y with width,height; optional centered label in text.
-- arrow: horizontal connector starting at x,y, extending width to the right.
-- path: open SVG path data d only, beginning with M (e.g. icons, curves, arches, charts, simple silhouettes inside x90-1190, y170-600). SVG markup is forbidden.
+- arrow: 2D or curved connector starting at x,y and ending at optional x2,y2 (defaults to x+width, y), with optional curve (-250 to 250) for arcs.
+- path: open SVG path data d only, beginning with M (e.g. underlines, dividers, arches, charts, custom silhouettes inside x90-1190, y170-600). SVG markup is forbidden.
+- sketch: built-in hand-drawn stroke illustration at x,y with width,height and optional caption in text; set icon to one of: person, couple, family, heart, gift, celebration, house, lightbulb, star, book, clock, globe, speech, check, music.
 - text: short left-aligned text at x,y. Use a handful of words, never the full narration.
 
-Vary compositions across scenes — NEVER repeat the same 2-boxes-and-arrow template on consecutive scenes. Mix hub-and-spoke (`circle` center + outer `box`es), 3-column steps, split comparisons, bold kinetic `text` callouts, and custom SVG `path` sketches (especially in `whiteboard` mode).
+Optional styling on elements:
+- variant: "default" | "highlight" (marker highlighter swipe on text, box, or thick path) | "accent" (accent stroke/text) | "badge" (solid accent pill/circle for step numbers or takeaways) | "dashed" (dashed sketch outline).
+- strokeWidth: 1..24 (optional, e.g. 14 for highlight path swipes).
+
+Vary compositions across scenes — NEVER repeat the same 2-boxes-and-arrow template on consecutive scenes. Mix hub-and-spoke (`circle`/`sketch` center + curved arrows to outer nodes), 2x2 sketchnote poster quadrants with numbered `badge` circles, vertical/stepped journeys, split comparisons, bold `highlight` `text` callouts, and `sketch` illustrations.
 
 All positions use a 1280 by 720 design canvas, even when output is 1080p. Title is drawn automatically at the top. Place elements inside x90–1190 and y170–600. Keep typography out of the lower caption/progress area. Keep labels short enough for their panels. Do not overlap separate objects or run arrows through boxes; place endpoints in the gaps. A directed horizontal flow should introduce the destination panel before its connecting arrow starts.
 

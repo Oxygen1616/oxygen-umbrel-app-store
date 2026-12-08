@@ -1,12 +1,18 @@
 import {z} from 'zod';
 import {LEMO_STYLE_IDS} from './skills/lemo-styles.mjs';
 export const THEME_IDS=['reference','monochrome','dark',...LEMO_STYLE_IDS];
+export const SKETCH_ICONS=['person','couple','family','heart','gift','celebration','house','lightbulb','star','book','clock','globe','speech','check','music'];
 const Element=z.object({
-  type:z.enum(['box','circle','arrow','path','text']),
+  type:z.enum(['box','circle','arrow','path','text','sketch']),
+  icon:z.enum(SKETCH_ICONS).optional(),
   x:z.number().min(0).max(1280).default(100),y:z.number().min(0).max(720).default(300),
+  x2:z.number().min(0).max(1280).optional(),y2:z.number().min(0).max(720).optional(),
   width:z.number().positive().max(1100).default(200),height:z.number().positive().max(600).default(100),
   text:z.string().max(90).default(''),
   d:z.string().max(5000).regex(/^[MmLlHhVvCcSsQqTtAaZz0-9., eE+\-]*$/).default(''),
+  variant:z.enum(['default','highlight','accent','dashed','badge']).optional(),
+  curve:z.number().min(-250).max(250).optional(),
+  strokeWidth:z.number().min(1).max(24).optional(),
   at:z.number().min(0).max(120).default(0),duration:z.number().min(.1).max(120).default(1),
   fontSize:z.number().min(14).max(96).default(32)
 });

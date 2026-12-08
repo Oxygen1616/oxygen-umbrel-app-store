@@ -42,9 +42,12 @@ export function compileScenes(visuals,locked){
   for(const e of scene.elements){
    const before=JSON.stringify(e);
    e.x=bounded(e.x,90,1160);e.y=bounded(e.y,170,570);
+   if(typeof e.x2==='number'&&Number.isFinite(e.x2))e.x2=bounded(e.x2,90,1190);
+   if(typeof e.y2==='number'&&Number.isFinite(e.y2))e.y2=bounded(e.y2,170,600);
    e.width=bounded(e.width,20,1190-e.x);e.height=bounded(e.height,20,600-e.y);
    if(e.type==='text'){const max=1190-e.x;const longest=Math.max(...e.text.split(/\s+/).map(s=>s.length));e.fontSize=bounded(e.fontSize,14,Math.max(14,Math.floor(max/Math.max(1,longest*.62))));}
    if(e.type==='box'){const longest=Math.max(...e.text.split(/\s+/).map(s=>s.length));e.fontSize=bounded(e.fontSize,14,Math.max(14,Math.floor((e.width-16)/Math.max(1,longest*.62))));}
+   if(e.type==='sketch'&&!e.icon)e.icon='star';
    if(e.type==='path'&&!/^\s*[Mm]\s*[-+\d.]/.test(e.d))throw Error('Scene '+(i+1)+' contains an invalid or empty SVG path.');
    if(before!==JSON.stringify(e))notes.push('Scene '+(i+1)+': adjusted element to the render safe area.');
   }
@@ -60,7 +63,8 @@ export async function planWithAgent(input,{root,chat,onStage=async()=>{}}){
  const skill=await fs.readFile(path.join(root,'skills/motion-pipeline/SKILL.md'),'utf8');
  const core=await fs.readFile(path.join(root,'skills/planning.md'),'utf8');
  const lemo=LEMO_STYLES[request.theme];
- const guidance=skill+'\n'+core+(lemo?`\n\n## Active Lemo-Opuscar Style (${lemo.label})\n${lemo.guidance}`:'');
+ const sketchPlaybook=`\n\n## Active Lemo-Opuscar 03 · Sketch & Board Style (${lemo?.label||''})\n${lemo?.guidance||''}\n\n### Visual Composition Rules for Sketch & Board\n- Ignore dark reference-film styling; use the active light/chalkboard paper palette.\n- Use \`variant\`: \`"highlight"\` (yellow/accent marker swipe on \`text\`, \`box\`, or thick \`path\`), \`"accent"\` (accent border/stroke/text), \`"badge"\` (solid accent pill/circle for step numbers \`1\`, \`2\`, \`3\` or key takeaways), \`"dashed"\` (hand-drawn dashed sketch outline).\n- Use 2D & curved \`arrow\`s (\`x2\`, \`y2\`, \`curve\`) so flows go top-to-bottom, radial, diagonal, or curved — NEVER default every scene to a flat left-to-right row.\n- Use \`type: "sketch"\` with \`icon\` (\`person\`, \`couple\`, \`family\`, \`heart\`, \`gift\`, \`celebration\`, \`house\`, \`lightbulb\`, \`star\`, \`book\`, \`clock\`, \`globe\`, \`speech\`, \`check\`, \`music\`) to draw expressive stroke-by-stroke illustrations.\n- Rotate through distinct layouts across scenes: (A) Hero sketch + highlighted callout + curved arrows, (B) Hub-and-spoke radial map, (C) 2x2 Sketchnote poster quadrants with numbered \`badge\` circles, (D) Top-to-bottom stepped journey, (E) Split comparison with divider \`path\`.`;
+ const guidance=skill+(lemo?sketchPlaybook:'\n'+core);
  const trace=[];
  async function ask(stage,prompt,validate){
   await onStage(stage);let error='';
@@ -76,7 +80,7 @@ export async function planWithAgent(input,{root,chat,onStage=async()=>{}}){
  const schema=JSON.stringify(z.toJSONSchema(Scene,{io:'input'}));
  for(let start=0;start<script.scenes.length;start+=4){
   const group=script.scenes.slice(start,start+4);
-  const result=await ask('storyboarding_'+(start+1)+'_'+(start+group.length),'Design scene visuals for these LOCKED narration beats. Keep their order and count. Mode: '+request.mode+'. Theme: '+request.theme+'. Overall title: '+script.title+'. Full narration for continuity: '+script.scenes.map(s=>s.narration).join(' ')+'\nReturn {"scenes":[...]} using this scene schema: '+schema+'\nLocked beats: '+JSON.stringify(group),value=>compileScenes(value.scenes,group));
+  const result=await ask('storyboarding_'+(start+1)+'_'+(start+group.length),'Design scene visuals for these LOCKED narration beats. Keep their order and count. Mode: '+request.mode+'. Theme: '+request.theme+'. Overall title: '+script.title+'. Full narration for continuity: '+script.scenes.map(s=>s.narration).join(' ')+'\nIMPORTANT: Make each scene visually distinct! Use 2D/curved arrows (`x2`,`y2`,`curve`), `variant` (`"highlight"`,`"accent"`,`"badge"`,`"dashed"`), `sketch` icons, and custom SVG `path`s so scenes look like rich visual notes, never a repetitive box-arrow-box template.\nReturn {"scenes":[...]} using this scene schema: '+schema+'\nLocked beats: '+JSON.stringify(group),value=>compileScenes(value.scenes,group));
   compiled.push(...result.scenes);notes.push(...result.notes);
  }
  await onStage('validating');
@@ -94,7 +98,7 @@ export async function connectAgent(app,{root,data}){
  async function chat(messages){
   const s=settings();if(!s.base_url||!s.model){const e=Error('Configure the AI provider and model in AI connection settings.');e.providerFailure=true;throw e;}
   try{
-   const r=await fetch(validateURL(s.base_url)+'/chat/completions',{method:'POST',headers:headers(),body:JSON.stringify({model:s.model,messages,temperature:.5}),signal:AbortSignal.timeout(180000)});
+   const r=await fetch(validateURL(s.base_url)+'/chat/completions',{method:'POST',headers:headers(),body:JSON.stringify({model:s.model,messages,temperature:.65}),signal:AbortSignal.timeout(180000)});
    if(!r.ok){const e=Error('AI provider returned HTTP '+r.status+'. Check its URL, key, model and availability.');e.providerFailure=true;throw e;}
    const result=await r.json();return result.choices?.[0]?.message?.content;
   }catch(e){if(e.providerFailure)throw e;const error=Error('AI connection failed: '+(e.name==='TimeoutError'?'request timed out':e.message));error.providerFailure=true;throw error;}
