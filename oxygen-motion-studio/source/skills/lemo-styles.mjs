@@ -1,4 +1,18 @@
 export const LEMO_STYLES = {
+  sketchnote: {
+    id: 'sketchnote',
+    label: 'Sketchnote (Lemo-Opuscar)',
+    bg: '#fbf8f1',
+    paper: '#f4efe4',
+    ink: '#1a1917',
+    stroke: '#1a1917',
+    accent: '#eab308',
+    font: 'Comic Sans MS, DejaVu Sans, Arial, sans-serif',
+    radius: 14,
+    dark: false,
+    grid: 'sketchnote',
+    guidance: 'Lemo-Opuscar Sketchnote style: One page of visual notes on warm white dot-grid paper, drawn stroke by stroke with a black fineliner, soft grey marker fill, and one yellow highlighter accent. Compose like a visual talk-notes poster: mix numbered step banners, rounded note boxes, fat connecting arrows, circles, and hand-drawn SVG path icons/sketches.',
+  },
   blueprint: {
     id: 'blueprint',
     label: 'Blueprint (Lemo-Opuscar)',
