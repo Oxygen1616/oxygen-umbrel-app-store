@@ -23,6 +23,7 @@ const ThemeBackground:React.FC<{t:any}>=({t})=>{
  if(t.grid==='dot-light')return <AbsoluteFill style={{backgroundImage:'radial-gradient(circle, rgba(15,23,42,.08) 1px, transparent 1.5px)',backgroundSize:'22px 22px'}}/>;
  if(t.grid==='dot-dark')return <AbsoluteFill style={{backgroundImage:'radial-gradient(circle, rgba(255,255,255,.045) 1px, transparent 1.5px)',backgroundSize:'22px 22px'}}/>;
  if(t.grid==='sketchnote')return <AbsoluteFill style={{backgroundImage:'radial-gradient(circle, rgba(26,25,23,.16) 1.3px, transparent 1.5px)',backgroundSize:'26px 26px'}}/>;
+ if(t.grid==='chalkboard')return <AbsoluteFill style={{backgroundImage:'radial-gradient(ellipse at 50% 45%, rgba(255,255,255,.045), transparent 70%)'}}/>;
  if(t.grid==='ref-dots')return <AbsoluteFill style={{backgroundImage:'radial-gradient(ellipse at 42% 60%, rgba(120,45,24,.11), transparent 58%), radial-gradient(circle, rgba(255,255,255,.035) 1px, transparent 1.5px)',backgroundSize:'100% 100%, 22px 22px'}}/>;
  return null;
 };
