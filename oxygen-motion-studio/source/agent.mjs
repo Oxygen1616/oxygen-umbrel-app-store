@@ -2,9 +2,10 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {z} from 'zod';
 import {randomUUID} from 'node:crypto';
-import {Scene,Storyboard} from './schema.mjs';
+import {Scene,Storyboard,THEME_IDS} from './schema.mjs';
+import {LEMO_STYLES} from './skills/lemo-styles.mjs';
 
-export const AgentRequest=z.object({input_type:z.enum(['topic','script']).default('topic'),topic:z.string().max(12000).optional(),script:z.string().max(24000).optional(),text:z.string().max(24000).optional(),duration_seconds:z.number().min(15).max(900).default(60),mode:z.enum(['whiteboard','diagram','typography']).default('diagram'),theme:z.enum(['reference','monochrome','dark']).default('reference'),resolution:z.enum(['720p','1080p']).default('1080p'),narrate:z.boolean().default(false),captions:z.boolean().default(false),progress_bar:z.boolean().default(true)}).superRefine((v,c)=>{if(!(v.input_type==='script'?(v.script||v.text):(v.topic||v.text))?.trim())c.addIssue({code:'custom',message:'Supply a topic or a script for the selected input type.'});});
+export const AgentRequest=z.object({input_type:z.enum(['topic','script']).default('topic'),topic:z.string().max(12000).optional(),script:z.string().max(24000).optional(),text:z.string().max(24000).optional(),duration_seconds:z.number().min(15).max(900).default(60),mode:z.enum(['whiteboard','diagram','typography']).default('diagram'),theme:z.enum(THEME_IDS).default('reference'),resolution:z.enum(['720p','1080p']).default('1080p'),narrate:z.boolean().default(false),captions:z.boolean().default(false),progress_bar:z.boolean().default(true)}).superRefine((v,c)=>{if(!(v.input_type==='script'?(v.script||v.text):(v.topic||v.text))?.trim())c.addIssue({code:'custom',message:'Supply a topic or a script for the selected input type.'});});
 const Script=z.object({title:z.string().min(1).max(100),scenes:z.array(z.object({title:z.string().min(1).max(80),narration:z.string().min(1).max(1800)})).min(1).max(60)});
 export function parseJSON(content){
  if(typeof content!=='string')throw Error('AI provider returned no text JSON response.');
@@ -58,7 +59,8 @@ export async function planWithAgent(input,{root,chat,onStage=async()=>{}}){
  const request=AgentRequest.parse(input);
  const skill=await fs.readFile(path.join(root,'skills/motion-pipeline/SKILL.md'),'utf8');
  const core=await fs.readFile(path.join(root,'skills/planning.md'),'utf8');
- const guidance=skill+'\n'+core;
+ const lemo=LEMO_STYLES[request.theme];
+ const guidance=skill+'\n'+core+(lemo?`\n\n## Active Lemo-Opuscar Style (${lemo.label})\n${lemo.guidance}`:'');
  const trace=[];
  async function ask(stage,prompt,validate){
   await onStage(stage);let error='';
@@ -113,7 +115,7 @@ export async function connectAgent(app,{root,data}){
  async function work(){if(busy)return;busy=true;try{while(pending.length){const p=pending.shift();try{p.status='running';await save(p);const result=await planWithAgent(p.request,{root,chat,onStage:async stage=>{p.stage=stage;await save(p);}});Object.assign(p,result,{status:'done',stage:'ready_to_edit'});await save(p);}catch(e){p.status='failed';p.error=e.message;await save(p);}}}finally{busy=false;}}
  app.post('/api/agent',async(req,res)=>{if(!publicSettings().configured)return res.status(503).json({error:'Configure AI connection settings first.'});if(pending.length>=10)return res.status(429).json({error:'AI planning queue is full.'});const request=AgentRequest.parse(req.body);const p={id:randomUUID(),request,status:'queued',stage:'queued',created_at:new Date().toISOString()};await save(p);pending.push(p);res.status(202).json({id:p.id,status_url:'/api/agent/'+p.id});void work();});
  app.get('/api/agent/:id',(req,res)=>{const p=plans.get(req.params.id);if(!p)return res.sendStatus(404);res.json(p);});
- app.get('/api/skills',async(_req,res)=>res.json({name:'motion-studio-pipeline',version:'1.0.0',content:await fs.readFile(path.join(root,'skills/motion-pipeline/SKILL.md'),'utf8')}));
+ app.get('/api/skills',async(_req,res)=>res.json({name:'motion-studio-pipeline',version:'1.1.0',content:await fs.readFile(path.join(root,'skills/motion-pipeline/SKILL.md'),'utf8'),styles:Object.values(LEMO_STYLES).map(({id,label,guidance})=>({id,label,guidance}))}));
  // Compatibility route: existing n8n planners can still request a synchronous storyboard.
  app.post('/api/plan',async(req,res)=>{const result=await planWithAgent(req.body,{root,chat});res.json(result.storyboard);});
  return {kokoro};
