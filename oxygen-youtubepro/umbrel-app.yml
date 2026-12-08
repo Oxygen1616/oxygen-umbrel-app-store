@@ -4,7 +4,7 @@ name: YouTube Pro
 tagline: Research, understand, write, and package YouTube videos with Gemini AI
 icon: https://raw.githubusercontent.com/Oxygen1616/oxygen-umbrel-app-store/master/oxygen-youtubepro/logo.png
 category: AI
-version: "1.0.3"
+version: "1.0.4"
 port: 8795
 description: >-
   YouTube Pro is an evidence-grounded, local-first workspace for YouTube research, idea generation, script writing with teleprompter, and AI thumbnail creation.
@@ -40,7 +40,7 @@ developer: Agrici Daniel
 website: https://github.com/AgriciDaniel/youtubepro
 submitter: Oxygen1616
 submission: https://github.com/Oxygen1616/oxygen-umbrel-app-store
-repo: https://github.com/AgriciDaniel/youtubepro
+repo: https://github.com/Oxygen1616/youtubepro
 support: https://github.com/AgriciDaniel/youtubepro/issues
 gallery:
   - https://raw.githubusercontent.com/AgriciDaniel/youtubepro/main/docs/images/research-analytics.png

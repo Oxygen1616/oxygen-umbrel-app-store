@@ -37,6 +37,10 @@ services:
       - GEMINI_API_KEY=${GEMINI_API_KEY:-}
       - GEMINI_TEXT_MODEL=${GEMINI_TEXT_MODEL:-gemini-3.7-flash}
       - GEMINI_IMAGE_MODEL=${GEMINI_IMAGE_MODEL:-gemini-3.1-flash-image}
+      - FLOW_MCP_URL=${FLOW_MCP_URL:-http://host.docker.internal:8788}
+      - FLOW_MCP_TOKEN=${FLOW_MCP_TOKEN:-ef857656fbc767b3b105da8eed3dff8361be1b9a35c90a4ff84edf22f22310f5}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - ${APP_DATA_DIR}/data:/data
     working_dir: /data
@@ -45,17 +49,18 @@ services:
       - -ec
       - |
         cd /data
-        if [ ! -f /data/app/dist/index.cjs ]; then
-          echo "Setting up YouTube Pro for the first time..."
+        if [ ! -f /data/app/.oxygen-youtubepro-v1.0.4 ] || [ ! -f /data/app/dist/index.cjs ]; then
+          echo "Setting up / updating YouTube Pro (Oxygen1616/youtubepro)..."
+          [ -f /data/app/.env ] && cp /data/app/.env /tmp/.youtubepro.env.bak || true
           apt-get update && apt-get install -y --no-install-recommends git ca-certificates && rm -rf /var/lib/apt/lists/*
-          if [ ! -f /data/app/package.json ]; then
-            rm -rf /data/app
-            git clone --depth 1 https://github.com/AgriciDaniel/youtubepro.git /data/app
-          fi
+          rm -rf /data/app
+          git clone --depth 1 https://github.com/Oxygen1616/youtubepro.git /data/app
+          [ -f /tmp/.youtubepro.env.bak ] && cp /tmp/.youtubepro.env.bak /data/app/.env && rm -f /tmp/.youtubepro.env.bak || true
           cd /data/app
           node -e "const fs=require('fs');const f='server/settings.ts';if(fs.existsSync(f)){fs.writeFileSync(f,fs.readFileSync(f,'utf8').replace('export function isLocalSettingsRequest(req: Request): boolean {','export function isLocalSettingsRequest(req: Request): boolean {\n  if (process.env.ALLOW_REMOTE_SETTINGS) return true;'));}"
           npm install --include=dev
           npm run build
+          touch /data/app/.oxygen-youtubepro-v1.0.4
         fi
 
         cd /data/app
