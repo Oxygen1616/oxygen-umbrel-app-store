@@ -49,7 +49,7 @@ services:
       - -ec
       - |
         cd /data
-        if [ ! -f /data/app/.oxygen-youtubepro-v1.0.4 ] || [ ! -f /data/app/dist/index.cjs ]; then
+        if [ ! -f /data/app/.oxygen-youtubepro-v1.0.5 ] || [ ! -f /data/app/dist/index.cjs ]; then
           echo "Setting up / updating YouTube Pro (Oxygen1616/youtubepro)..."
           [ -f /data/app/.env ] && cp /data/app/.env /tmp/.youtubepro.env.bak || true
           apt-get update && apt-get install -y --no-install-recommends git ca-certificates && rm -rf /var/lib/apt/lists/*
@@ -60,7 +60,7 @@ services:
           node -e "const fs=require('fs');const f='server/settings.ts';if(fs.existsSync(f)){fs.writeFileSync(f,fs.readFileSync(f,'utf8').replace('export function isLocalSettingsRequest(req: Request): boolean {','export function isLocalSettingsRequest(req: Request): boolean {\n  if (process.env.ALLOW_REMOTE_SETTINGS) return true;'));}"
           npm install --include=dev
           npm run build
-          touch /data/app/.oxygen-youtubepro-v1.0.4
+          touch /data/app/.oxygen-youtubepro-v1.0.5
         fi
 
         cd /data/app
