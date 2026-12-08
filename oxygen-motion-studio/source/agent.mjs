@@ -31,8 +31,8 @@ export function compileScenes(visuals,locked){
    if(typeof e.x!=='number'||!Number.isFinite(e.x))e.x=120;
    if(typeof e.y!=='number'||!Number.isFinite(e.y))e.y=220;
    e.x=bounded(e.x,90,1160);e.y=bounded(e.y,170,570);
-   if(typeof e.width!=='number'||!Number.isFinite(e.width)||e.width<=0)e.width=240;
-   if(typeof e.height!=='number'||!Number.isFinite(e.height)||e.height<=0)e.height=60;
+   if(typeof e.width!=='number'||!Number.isFinite(e.width)||e.width<=0)e.width=e.type==='sketch'?160:240;
+   if(typeof e.height!=='number'||!Number.isFinite(e.height)||e.height<=0)e.height=e.type==='sketch'?160:60;
    if(typeof e.duration!=='number'||!Number.isFinite(e.duration)||e.duration<=0)e.duration=0.6;
    if(typeof e.at!=='number'||!Number.isFinite(e.at)||e.at<0)e.at=0;
    if(typeof e.fontSize!=='number'||!Number.isFinite(e.fontSize)||e.fontSize<12)e.fontSize=24;
@@ -63,7 +63,8 @@ export async function planWithAgent(input,{root,chat,onStage=async()=>{}}){
  const skill=await fs.readFile(path.join(root,'skills/motion-pipeline/SKILL.md'),'utf8');
  const core=await fs.readFile(path.join(root,'skills/planning.md'),'utf8');
  const lemo=LEMO_STYLES[request.theme];
- const sketchPlaybook=`\n\n## Active Lemo-Opuscar 03 · Sketch & Board Style (${lemo?.label||''})\n${lemo?.guidance||''}\n\n### Visual Composition Rules for Sketch & Board\n- Ignore dark reference-film styling; use the active light/chalkboard paper palette.\n- Use \`variant\`: \`"highlight"\` (yellow/accent marker swipe on \`text\`, \`box\`, or thick \`path\`), \`"accent"\` (accent border/stroke/text), \`"badge"\` (solid accent pill/circle for step numbers \`1\`, \`2\`, \`3\` or key takeaways), \`"dashed"\` (hand-drawn dashed sketch outline).\n- Use 2D & curved \`arrow\`s (\`x2\`, \`y2\`, \`curve\`) so flows go top-to-bottom, radial, diagonal, or curved — NEVER default every scene to a flat left-to-right row.\n- Use \`type: "sketch"\` with \`icon\` (\`person\`, \`couple\`, \`family\`, \`heart\`, \`gift\`, \`celebration\`, \`house\`, \`lightbulb\`, \`star\`, \`book\`, \`clock\`, \`globe\`, \`speech\`, \`check\`, \`music\`) to draw expressive stroke-by-stroke illustrations.\n- Rotate through distinct layouts across scenes: (A) Hero sketch + highlighted callout + curved arrows, (B) Hub-and-spoke radial map, (C) 2x2 Sketchnote poster quadrants with numbered \`badge\` circles, (D) Top-to-bottom stepped journey, (E) Split comparison with divider \`path\`.`;
+ const sketchPlaybook=`\n\n## Active Lemo-Opuscar 03 · Sketch & Board Style (${lemo?.label||''})\n${lemo?.guidance||''}\n\n### Visual Composition Rules for Sketch & Board\n- Ignore dark reference-film styling; use the active light/chalkboard paper palette.\n- Use \`variant\`: \`"highlight"\` (yellow/accent marker swipe on \`text\`, \`box\`, or thick \`path\`), \`"accent"\` (accent border/stroke/text), \`"badge"\` (solid accent pill/circle for step numbers \`1\`, \`2\`, \`3\` or key takeaways), \`"dashed"\` (hand-drawn dashed sketch outline).\n- Use 2D & curved \`arrow\`s (\`x2\`, \`y2\`, \`curve\`) so flows go top-to-bottom, radial, diagonal, or curved — NEVER default every scene to a flat left-to-right row.\n- Use \`type: "sketch"\` with \`icon\` (\`person\`, \`couple\`, \`family\`, \`heart\`, \`gift\`, \`celebration\`, \`house\`, \`lightbulb\`, \`star\`, \`book\`, \`clock\`, \`globe\`, \`speech\`, \`check\`, \`music\`) to draw expressive stroke-by-stroke illustrations.\n- Rotate through distinct layouts across scenes: (A) Hero sketch + highlighted callout + curved arrows, (B) Hub-and-spoke radial map, (C) 2x2 Sketchnote poster quadrants with numbered \`badge\` circles, (D) Top-to-bottom stepped journey, (E) Split comparison with divider \`path\`.
+- Fill the 1280x720 canvas purposefully with 6-9 elements per scene (give \`sketch\` elements \`width: 150..200, height: 150..200\`), avoiding empty sparse slides.`;
  const guidance=skill+(lemo?sketchPlaybook:'\n'+core);
  const trace=[];
  async function ask(stage,prompt,validate){

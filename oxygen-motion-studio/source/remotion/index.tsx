@@ -66,10 +66,19 @@ const Shot:React.FC<{scene:any;board:any;audio?:string}> = ({scene,board,audio})
  const words=scene.narration.split(/\s+/).filter(Boolean);
  const chunks:string[]=[];let chunk='';for(const word of words){if((chunk+' '+word).length>45&&chunk){chunks.push(chunk);chunk='';}chunk+=(chunk?' ':'')+word;}if(chunk)chunks.push(chunk);
  const caption=chunks[Math.min(chunks.length-1,Math.floor(t/scene.duration*chunks.length))]||'';
- return <AbsoluteFill>
+ const fadeIn=clamp(frame/(fps*0.3));
+ return <AbsoluteFill style={{opacity:fadeIn,transform:`translateY(${(1-fadeIn)*10}px)`}}>
   {audio?<Audio src={audio}/>:null}
-  {th.refStyle?<div style={{position:'absolute',left:100,top:82,maxWidth:1080,fontFamily:th.font,fontWeight:700,fontSize:Math.min(48,1800/Math.max(1,scene.title.length)),lineHeight:1.12,color:th.ink}}>{scene.title}</div>:<CText cx={640} cy={95} size={Math.min(40,1000/Math.max(1,scene.title.length)*1.6)} color={th.ink} family={th.font}>{scene.title}</CText>}
-  <div style={{position:'absolute',inset:0,transform:'translateY(40px) scaleY(.8)',transformOrigin:'top'}}>
+  {th.sketchy?(
+   <div style={{position:'absolute',inset:'24px 36px 40px 36px',borderRadius:th.radius+4,border:th.id==='chalkboard'?'6px solid #4a3728':th.id==='whiteboard'?'3px solid #cbd5e1':`2px dashed ${th.dark?'rgba(255,255,255,0.16)':'rgba(26,25,23,0.16)'}`,pointerEvents:'none'}}/>
+  ):null}
+  {th.refStyle?<div style={{position:'absolute',left:100,top:82,maxWidth:1080,fontFamily:th.font,fontWeight:700,fontSize:Math.min(48,1800/Math.max(1,scene.title.length)),lineHeight:1.12,color:th.ink}}>{scene.title}</div>:<CText cx={640} cy={78} size={Math.min(42,1000/Math.max(1,scene.title.length)*1.6)} color={th.ink} family={th.font}>{scene.title}</CText>}
+  {th.sketchy?(
+   <svg viewBox="0 0 1280 130" style={{position:'absolute',left:0,top:0,width:1280,height:130,pointerEvents:'none'}}>
+    <path d={`M 360 112 Q 640 ${th.id==='sketchnote'?104:118} 920 112`} fill="none" stroke={th.accent} strokeWidth={th.id==='sketchnote'?12:5} strokeLinecap="round" opacity={th.id==='sketchnote'?0.45:0.85} pathLength={1} strokeDasharray={1} strokeDashoffset={1-clamp(frame/(fps*0.45))}/>
+   </svg>
+  ):null}
+  <div style={{position:'absolute',inset:0}}>
    <svg viewBox="0 0 1280 720" style={{position:'absolute',inset:0,width:'100%',height:'100%',pointerEvents:'none'}}>
     <defs>
      <filter id="sketch-wobble" x="-5%" y="-5%" width="110%" height="110%">
@@ -103,8 +112,10 @@ const Shot:React.FC<{scene:any;board:any;audio?:string}> = ({scene,board,audio})
     }
     if(e.type==='sketch'){
      const sk=SKETCH_PATHS[e.icon||'star']||SKETCH_PATHS.star;
-     const sx=e.width/100,sy=e.height/100,sw=(e.strokeWidth||4)/Math.max(.5,(sx+sy)/2);
-     return <React.Fragment key={i}><Svg bloom={th.bloom}><g transform={`translate(${e.x} ${e.y}) scale(${sx} ${sy})`} filter={th.sketchy?'url(#sketch-wobble)':undefined}>
+     const s=Math.min(e.width,e.height)/100;
+     const ox=e.x+(e.width-s*100)/2,oy=e.y+(e.height-s*100)/2;
+     const sw=(e.strokeWidth||4)/Math.max(.5,s);
+     return <React.Fragment key={i}><Svg bloom={th.bloom}><g transform={`translate(${ox} ${oy}) scale(${s})`} filter={th.sketchy?'url(#sketch-wobble)':undefined}>
       {sk.ink.map((d,k)=><path key={'i'+k} d={d} fill="none" stroke={th.ink} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1-p}/>)}
       {(sk.accent||[]).map((d,k)=><path key={'a'+k} d={d} fill="none" stroke={th.accent} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1-p}/>)}
      </g></Svg>{e.text?<SoftIn N={frame} f0={n} len={Math.round(e.duration*fps)}><div style={{position:'absolute',left:e.x-20,top:e.y+e.height+6,width:e.width+40,fontFamily:th.font,fontSize:Math.min(e.fontSize,24),fontWeight:700,color:th.ink,textAlign:'center',overflowWrap:'anywhere'}}>{e.text}</div></SoftIn>:null}</React.Fragment>;
