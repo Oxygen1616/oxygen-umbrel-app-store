@@ -1,0 +1,26 @@
+manifestVersion: 1
+id: oxygen-open-notebook
+name: Open Notebook
+tagline: Open-source privacy-first research assistant and NotebookLM alternative
+icon: https://raw.githubusercontent.com/lfnovo/open-notebook/main/logo.png
+category: AI
+version: "1.16.0"
+port: 8502
+description: >-
+  Open Notebook is a privacy-focused, self-hosted alternative to Google NotebookLM.
+  Organize research into notebooks, ingest PDFs, web pages, audio, video, and notes,
+  chat with your sources with citations, run custom AI transformations, and generate
+  multi-speaker podcasts.
+
+
+  Powered by SurrealDB and supports Ollama, OpenAI, Anthropic, Gemini, Groq, and
+  any OpenAI-compatible endpoint (including local OmniRoute or FreeLLMAPI via
+  host.docker.internal). Web UI runs on port 8502 and REST API on port 5055.
+developer: Luis Novo (lfnovo)
+website: https://www.open-notebook.ai
+submitter: Oxygen1616
+submission: https://github.com/Oxygen1616/oxygen-umbrel-app-store
+repo: https://github.com/lfnovo/open-notebook
+support: https://github.com/lfnovo/open-notebook/issues
+gallery:
+  - https://raw.githubusercontent.com/lfnovo/open-notebook/main/docs/assets/asset_list.png
