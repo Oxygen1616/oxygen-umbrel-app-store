@@ -42,10 +42,7 @@ services:
       - PYTHONUNBUFFERED=1
       - PYTHONPATH=/opt/openmontage
       - STORAGE_DELETE_AFTER_MINUTES=1440
-      - NVIDIA_VISIBLE_DEVICES=all
-      - NVIDIA_DRIVER_CAPABILITIES=compute,utility,video
-      - PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
-      - FORCE_CPU=${FORCE_CPU:-false}
+      - FORCE_CPU=${FORCE_CPU:-true}
       - PEXELS_API_KEY=${PEXELS_API_KEY:-}
       - PIXABAY_API_KEY=${PIXABAY_API_KEY:-}
       - GEMINI_API_KEY=${GEMINI_API_KEY:-}
@@ -62,10 +59,3 @@ services:
       - ${APP_DATA_DIR}/styles:/app/styles
     extra_hosts:
       - "host.docker.internal:host-gateway"
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: all
-              capabilities: [gpu]
