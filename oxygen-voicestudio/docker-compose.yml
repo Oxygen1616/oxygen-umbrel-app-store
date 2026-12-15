@@ -20,5 +20,7 @@ services:
       - OMNIVOICE_API_KEY=adminadmin
     volumes:
       - ${APP_DATA_DIR}/data:/app/omnivoice_data
+    devices:
+      - /dev/dri:/dev/dri
     extra_hosts:
       - "host.docker.internal:host-gateway"
