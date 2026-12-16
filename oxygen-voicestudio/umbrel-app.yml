@@ -4,7 +4,7 @@ name: VoiceStudio
 tagline: Open-source voice cloning, voice design, dubbing, dictation, and transcription
 icon: https://raw.githubusercontent.com/debpalash/VoiceStudio/main/docs/logo.png
 category: AI
-version: "0.5.11"
+version: "0.5.12"
 port: 3900
 description: >-
   VoiceStudio is an open-source, fully local alternative to ElevenLabs providing voice cloning, voice design, video dubbing, dictation, transcription, and audiobook creation across 646 languages.
@@ -35,7 +35,7 @@ gallery:
   - https://raw.githubusercontent.com/debpalash/VoiceStudio/main/docs/media/electron/voice-design.png
   - https://raw.githubusercontent.com/debpalash/VoiceStudio/main/docs/media/electron/models.png
 releaseNotes: >-
-  v0.5.11: Fix Settings redirect loop back to the API key screen (upstream VoiceStudio 0.6.1 CSRF bug rejecting same-origin GET /system/diagnose without an Origin header) and allow umbrel.local / LAN origins.
+  v0.5.12: Enable one-click audio.cpp Vulkan runtime installation for authenticated admins in Docker/LAN mode so AMD RX 470 (Mesa RADV Vulkan) can accelerate audiocpp TTS engines.
 dependencies: []
 path: ""
 defaultUsername: ""

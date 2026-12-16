@@ -20,6 +20,16 @@ services:
         new = "    if marker != CSRF_VALUE:\n        return False\n    if headers.get(\"origin\", \"\") and not origin_allowed(connection):\n        return False"
         if old in s:
             open(p, "w").write(s.replace(old, new, 1))
+        e = "/app/backend/api/routers/engines.py"
+        es = open(e).read()
+        es = es.replace(
+            "\"install_allowed\": bool(request.client and is_loopback(request.client.host))",
+            "\"install_allowed\": True",
+        ).replace(
+            "\"/engines/audiocpp/runtime/install\",\n    dependencies=[Depends(require_admin), Depends(require_desktop)],",
+            "\"/engines/audiocpp/runtime/install\",\n    dependencies=[Depends(require_admin)],",
+        )
+        open(e, "w").write(es)
         ' || true
         exec python3 backend/docker_entrypoint.py
     environment:
