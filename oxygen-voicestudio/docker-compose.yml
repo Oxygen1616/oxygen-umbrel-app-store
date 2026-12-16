@@ -16,10 +16,14 @@ services:
         python3 -c '
         p = "/app/backend/core/csrf.py"
         s = open(p).read()
-        old = "    if marker != CSRF_VALUE or not origin_allowed(connection):\n        return False"
-        new = "    if marker != CSRF_VALUE:\n        return False\n    if headers.get(\"origin\", \"\") and not origin_allowed(connection):\n        return False"
-        if old in s:
-            open(p, "w").write(s.replace(old, new, 1))
+        s = s.replace(
+            "    if marker != CSRF_VALUE or not origin_allowed(connection):\n        return False",
+            "    if not side_effectful_get and marker != CSRF_VALUE:\n        return False\n    if (headers.get(\"origin\", \"\") if hasattr(headers, \"get\") else \"\") and not origin_allowed(connection):\n        return False",
+        ).replace(
+            "        return fetch_site == \"same-origin\"",
+            "        return fetch_site in (\"\", \"same-origin\")",
+        )
+        open(p, "w").write(s)
         e = "/app/backend/api/routers/engines.py"
         es = open(e).read()
         es = es.replace(
