@@ -9,6 +9,19 @@ services:
     image: ghcr.io/debpalash/voicestudio:latest
     restart: on-failure
     shm_size: "4gb"
+    entrypoint:
+      - sh
+      - -c
+      - |
+        python3 -c '
+        p = "/app/backend/core/csrf.py"
+        s = open(p).read()
+        old = "    if marker != CSRF_VALUE or not origin_allowed(connection):\n        return False"
+        new = "    if marker != CSRF_VALUE:\n        return False\n    if headers.get(\"origin\", \"\") and not origin_allowed(connection):\n        return False"
+        if old in s:
+            open(p, "w").write(s.replace(old, new, 1))
+        ' || true
+        exec python3 backend/docker_entrypoint.py
     environment:
       - HF_HOME=/app/omnivoice_data/huggingface
       - HF_TOKEN=
@@ -18,6 +31,7 @@ services:
       - OMNIVOICE_BIND_HOST=0.0.0.0
       - OMNIVOICE_SERVER_MODE=1
       - OMNIVOICE_API_KEY=adminadmin
+      - OMNIVOICE_ALLOWED_ORIGINS=http://umbrel.local:3900,http://192.168.1.15:3900,http://umbrel:3900,http://localhost:3900,http://127.0.0.1:3900
     volumes:
       - ${APP_DATA_DIR}/data:/app/omnivoice_data
     devices:
