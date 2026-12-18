@@ -1,0 +1,51 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: oxygen-openpost_openpost_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "false"
+
+  init:
+    image: alpine:latest
+    user: "0:0"
+    restart: "no"
+    command:
+      - sh
+      - -c
+      - |
+        mkdir -p /data/media
+        if [ ! -s /data/.jwt_secret ]; then
+          head -c 32 /dev/urandom | base64 | tr -d '\n' > /data/.jwt_secret
+        fi
+        if [ ! -s /data/.encryption_key ]; then
+          head -c 32 /dev/urandom | base64 | tr -d '\n' > /data/.encryption_key
+        fi
+        chmod 600 /data/.jwt_secret /data/.encryption_key
+    volumes:
+      - ${APP_DATA_DIR}/data:/data
+
+  openpost:
+    image: ghcr.io/getopenpost/openpost:v9.20.0
+    restart: unless-stopped
+    stop_grace_period: 30s
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    volumes:
+      - ${APP_DATA_DIR}/data:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - OPENPOST_PORT=8080
+      - OPENPOST_MEDIA_PATH=/data/media
+      # Set OPENPOST_APP_URL to your custom HTTPS subdomain (e.g. https://post.yourdomain.com)
+      # when exposing OpenPost publicly so OAuth callbacks, passkeys, and media URLs match.
+      - OPENPOST_APP_URL=${OPENPOST_APP_URL:-http://umbrel.local:8088}
+      - OPENPOST_JWT_SECRET_FILE=/data/.jwt_secret
+      - OPENPOST_ENCRYPTION_KEY_FILE=/data/.encryption_key
+      # Trust Umbrel app_proxy, Docker networks, LAN reverse proxies, and Cloudflare Tunnels.
+      - OPENPOST_TRUSTED_PROXY_CIDRS=${OPENPOST_TRUSTED_PROXY_CIDRS:-10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,127.0.0.0/8}
+      - OPENPOST_AI_BASE_URL=${OPENPOST_AI_BASE_URL:-}
+      - OPENPOST_AI_API_KEY=${OPENPOST_AI_API_KEY:-}

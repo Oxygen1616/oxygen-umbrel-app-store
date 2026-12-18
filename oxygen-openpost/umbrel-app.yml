@@ -1,0 +1,37 @@
+manifestVersion: 1
+id: oxygen-openpost
+name: OpenPost
+tagline: Open-source social media scheduling with built-in image and video editors
+icon: https://raw.githubusercontent.com/getopenpost/openpost/main/apps/mobile/assets/images/icon.png
+category: Social
+version: "9.20.0"
+port: 8088
+description: >-
+  OpenPost is an open-source social media scheduler with built-in image and video
+  editors. Write threads, preview posts per network, edit media, and schedule across
+  X, LinkedIn, Threads, Instagram, Facebook, Bluesky, Mastodon, TikTok, YouTube,
+  Pinterest, Discord, Slack, Telegram, and more from one self-hosted workspace.
+
+
+  Custom Domain & Reverse Proxy Ready:
+  - Out of the box, OpenPost boots at http://umbrel.local:8088 with auto-generated
+    persistent JWT and encryption secrets stored in your app data directory.
+  - Pre-configured with OPENPOST_TRUSTED_PROXY_CIDRS for private LAN/Docker proxies
+    and Cloudflare Tunnels so HTTPS forwarded headers work without "cross-site
+    session request rejected" errors.
+  - Before connecting social OAuth accounts on a custom domain, point a dedicated
+    HTTPS subdomain (e.g. https://post.yourdomain.com — subpaths are not supported)
+    to port 8088 and set OPENPOST_APP_URL=https://post.yourdomain.com.
+developer: OpenPost
+website: https://openpo.st
+submitter: Oxygen1616
+submission: https://github.com/Oxygen1616/oxygen-umbrel-app-store
+repo: https://github.com/getopenpost/openpost
+support: https://github.com/getopenpost/openpost/issues
+releaseNotes: >-
+  v9.20.0: Initial Umbrel Community App Store release with auto-generated persistent
+  secrets, local SQLite + media storage, and reverse-proxy CIDR trust for custom domains.
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
