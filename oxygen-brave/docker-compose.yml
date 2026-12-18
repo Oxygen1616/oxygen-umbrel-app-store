@@ -46,7 +46,7 @@ services:
       start_period: 90s
     security_opt:
       - no-new-privileges:true
-    shm_size: "1gb"
+    shm_size: "2gb"
     volumes:
       - ${APP_DATA_DIR}/data:/config:rw
       # Flow MCP tells Brave to save downloads here and watches the same folder, so it must be the same path in both.
@@ -58,7 +58,7 @@ services:
       # Chromium 136+ ignores --remote-debugging-port on the default profile folder, so
       # the DevTools-enabled session uses its own profile. DevTools stays on 127.0.0.1
       # and is only reachable through cdp_relay on the internal network.
-      BRAVE_CLI: "--remote-debugging-port=9222 --user-data-dir=/config/flow-profile --disable-brave-extension --disable-extensions --disable-features=BraveShields,BraveAdblock,BraveFarbling,BraveSpeedreader https://labs.google/fx/tools/flow"
+      BRAVE_CLI: "--remote-debugging-port=9222 --user-data-dir=/config/flow-profile --disable-dev-shm-usage --disable-brave-extension --disable-extensions --disable-features=BraveShields,BraveAdblock,BraveFarbling,BraveSpeedreader https://labs.google/fx/tools/flow"
 
   # Chromium ignores --remote-debugging-address outside headless mode, so DevTools only
   # listens on 127.0.0.1 inside the web container. This relay shares that network

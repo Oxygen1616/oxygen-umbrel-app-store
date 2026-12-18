@@ -23,7 +23,7 @@ services:
       - ${APP_DATA_DIR}/data:/data
 
   server:
-    image: ghcr.io/oxygen1616/flow-mcp:sha-7a2d63e
+    image: ghcr.io/oxygen1616/flow-mcp:sha-0efe19f
     restart: on-failure
     depends_on:
       permissions:
@@ -37,6 +37,8 @@ services:
       - FLOW_MCP_OUTPUT=/data/out
       - FLOW_MCP_ALLOW_LAN_STUDIO=true
       - FLOW_MCP_ALLOW_HOSTS=*
+      - FLOW_MCP_CDP_HOST=oxygen-brave_web_1
+      - FLOW_MCP_CDP_PORT=9223
       # Stable API token for n8n and other clients; shown as the app password in Umbrel.
       - FLOW_MCP_TOKEN=${APP_PASSWORD}
     # Chrome's DevTools refuses Host headers that are not an IP or localhost, so

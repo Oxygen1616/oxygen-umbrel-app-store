@@ -46,7 +46,7 @@ services:
       start_period: 90s
     security_opt:
       - no-new-privileges:true
-    shm_size: "1gb"
+    shm_size: "2gb"
     volumes:
       - ${APP_DATA_DIR}/data:/config:rw
       # Flow MCP 2 tells Brave 2 to save downloads here and watches the same folder
@@ -54,7 +54,7 @@ services:
     environment:
       PUID: 1000
       PGID: 1000
-      BRAVE_CLI: "--remote-debugging-port=9222 --user-data-dir=/config/flow-profile --disable-brave-extension --disable-extensions --disable-features=BraveShields,BraveAdblock,BraveFarbling,BraveSpeedreader https://labs.google/fx/tools/flow"
+      BRAVE_CLI: "--remote-debugging-port=9222 --user-data-dir=/config/flow-profile --disable-dev-shm-usage --disable-brave-extension --disable-extensions --disable-features=BraveShields,BraveAdblock,BraveFarbling,BraveSpeedreader https://labs.google/fx/tools/flow"
 
   cdp_relay:
     image: alpine/socat:1.8.0.3@sha256:a114a8c813b25db7fd25e8bc521acfe04b39eeeb9772e61520c91ebf6fdbd401
