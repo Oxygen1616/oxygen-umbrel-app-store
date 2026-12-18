@@ -1,0 +1,36 @@
+manifestVersion: 1
+id: oxygen-explainer-engine
+name: Explainer Engine
+tagline: Lemo-Opuscar 99-Style Animated Explainer Video Engine (REST + MCP)
+icon: https://raw.githubusercontent.com/Oxygen1616/oxygen-umbrel-app-store/master/oxygen-explainer-engine/logo.png
+category: AI
+version: "0.1.0"
+port: 8792
+description: >-
+  Explainer Engine is a standalone animated explainer video renderer built around the Lemo-Opuscar 99-style code-to-video library (Sketchnote, Whiteboard, Chalkboard, Blueprint, Watercolor, Crayon Picture Book, Swiss Motion Graphics, Scale Zoom Explainer, Stick-figure Explainer, and 90+ more).
+
+
+  It renders self-contained HTML5/SVG/Canvas animations deterministically frame-by-frame via headless Chromium and FFmpeg into crisp 1080p MP4 videos, automatically probing and muxing narration audio (such as Kokoro TTS from No-Code Toolkit) to match the exact spoken length.
+
+
+  🤖 N8N AGENTS PREVIEW (MCP) & REST API
+
+  - MCP Endpoint: http://oxygen-explainer-engine_server_1:8792/mcp (for n8n Agents Preview & MCP Client Tool)
+
+  - REST API: GET /api/styles, GET /api/styles/:id, POST /api/preview, POST /api/render, GET /media/:filename
+
+  - Web Studio: http://umbrel.local:8792
+developer: Oxygen1616
+website: https://github.com/Oxygen1616/explainer-engine
+submitter: Oxygen1616
+submission: https://github.com/Oxygen1616/oxygen-umbrel-app-store
+repo: https://github.com/Oxygen1616/explainer-engine
+support: https://github.com/Oxygen1616/explainer-engine/issues
+gallery:
+  - https://raw.githubusercontent.com/Oxygen1616/oxygen-umbrel-app-store/master/oxygen-explainer-engine/logo.png
+releaseNotes: >-
+  v0.1.0: Initial release supporting all 99 Lemo-Opuscar styles with cached STYLE.md fetching, deterministic window.__seek(t) + Web Animations scrubbing, automatic Kokoro/external audio duration probing and muxing, 3-frame preview endpoint, and native Streamable HTTP MCP server for n8n Agents.
+dependencies: []
+path: "/"
+defaultUsername: ""
+defaultPassword: ""

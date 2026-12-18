@@ -1,0 +1,23 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: oxygen-explainer-engine_server_1
+      APP_PORT: 8792
+      PROXY_AUTH_ADD: "false"
+
+  server:
+    image: ghcr.io/oxygen1616/explainer-engine:sha-ce6df9b
+    restart: on-failure
+    shm_size: "1gb"
+    environment:
+      - NODE_ENV=production
+      - EXPLAINER_PORT=8792
+      - EXPLAINER_BIND=0.0.0.0
+      - EXPLAINER_OUTPUT=/data/out
+      - EXPLAINER_STYLES_CACHE=/data/styles-cache
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ${APP_DATA_DIR}/data:/data
